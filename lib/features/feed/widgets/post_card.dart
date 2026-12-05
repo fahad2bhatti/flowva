@@ -4,6 +4,8 @@ import 'package:flowva/core/constants/app_colors.dart';
 import 'package:flowva/data/models/post_model.dart';
 import 'package:flowva/features/feed/controllers/feed_controller.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
 
 class PostCard extends StatelessWidget {
   final PostModel post;
@@ -207,13 +209,25 @@ class PostCard extends StatelessWidget {
                   icon: Icons.chat_bubble_outline_rounded,
                   label: 'Comment',
                   color: AppColors.textMuted,
-                  onTap: () {},
+                  onTap: () => context.push(
+                    '/groups/$groupId/feed/${post.id}',
+                  ),
                 ),
                 _ActionButton(
                   icon: Icons.share_outlined,
                   label: 'Share',
                   color: AppColors.textMuted,
-                  onTap: () {},
+                  onTap: () async {
+                    await Clipboard.setData(
+                      ClipboardData(text: post.content),
+                    );
+                    if (!context.mounted) return;
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Post copied — paste anywhere to share'),
+                      ),
+                    );
+                  },
                 ),
               ],
             ),

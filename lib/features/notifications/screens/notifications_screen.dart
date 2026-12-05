@@ -1,4 +1,7 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import '../../../data/models/notification_model.dart';
 import '../../../data/repositories/notification_repository.dart';
 import '../widgets/notification_tile.dart';
@@ -218,7 +221,32 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
   Future<void> _handleTap(NotificationModel n) async {
     await _repo.markAsRead(n.id);
-    // Navigation baad mein GoRouter se add karein
+    if (!mounted) return;
+    // Deep-link by type, using the ids stored in actionData.
+    final groupId = n.actionData['groupId']?.toString();
+    final taskId = n.actionData['taskId']?.toString();
+    final channel = n.actionData['channel']?.toString();
+    switch (n.type) {
+      case NotificationType.taskAssigned:
+      case NotificationType.taskCompleted:
+        if (groupId != null && taskId != null) {
+          context.push('/groups/$groupId/tasks/$taskId');
+        } else if (groupId != null) {
+          context.push('/group/$groupId/tasks');
+        }
+        break;
+      case NotificationType.newMessage:
+      case NotificationType.mention:
+        if (groupId != null && channel != null) {
+          context.push('/chat/$groupId/$channel');
+        } else if (groupId != null) {
+          context.push('/group/$groupId/chat');
+        }
+        break;
+      case NotificationType.groupInvite:
+        if (groupId != null) context.push('/group/$groupId');
+        break;
+    }
   }
 
   Future<void> _handleDismiss(NotificationModel n) async {
@@ -231,7 +259,17 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         action: SnackBarAction(
           label: 'Undo',
           textColor: AppColors.accent,
-          onPressed: () {},
+          onPressed: () async {
+            // Restore the exact same doc (same id and fields).
+            final uid = FirebaseAuth.instance.currentUser?.uid;
+            if (uid == null) return;
+            await FirebaseFirestore.instance
+                .collection('notifications')
+                .doc(uid)
+                .collection('items')
+                .doc(n.id)
+                .set(n.toMap());
+          },
         ),
       ),
     );

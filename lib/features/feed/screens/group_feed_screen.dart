@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flowva/core/constants/app_colors.dart';
+import 'package:flowva/core/utils/nav.dart';
 import 'package:flowva/data/models/group_model.dart';
 import 'package:flowva/features/feed/controllers/feed_controller.dart';
 import 'package:flowva/features/feed/widgets/post_card.dart';
@@ -175,28 +176,38 @@ class _GroupFeedScreenState extends State<GroupFeedScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: SafeArea(
-        child: RefreshIndicator(
-          onRefresh: _onRefresh,
-          color: AppColors.accent,
-          child: CustomScrollView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            slivers: [
-              _buildTopBar(),
-              const SliverToBoxAdapter(child: SizedBox(height: 12)),
-              _buildAiStandupCard(),
-              const SliverToBoxAdapter(child: SizedBox(height: 12)),
-              _buildPinnedCard(),
-              const SliverToBoxAdapter(child: SizedBox(height: 12)),
-              _buildTaskList(),
-              const SliverToBoxAdapter(child: SizedBox(height: 12)),
-              _buildPostList(),
-              const SliverToBoxAdapter(child: SizedBox(height: 80)),
-            ],
+      // The composer bar lives in the body (not bottomNavigationBar) so
+      // the Scaffold can resize above the keyboard and the input stays
+      // visible while typing — a bottomNavigationBar gets covered.
+      body: Column(
+        children: [
+          Expanded(
+            child: SafeArea(
+              bottom: false,
+              child: RefreshIndicator(
+                onRefresh: _onRefresh,
+                color: AppColors.accent,
+                child: CustomScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  slivers: [
+                    _buildTopBar(),
+                    const SliverToBoxAdapter(child: SizedBox(height: 12)),
+                    _buildAiStandupCard(),
+                    const SliverToBoxAdapter(child: SizedBox(height: 12)),
+                    _buildPinnedCard(),
+                    const SliverToBoxAdapter(child: SizedBox(height: 12)),
+                    _buildTaskList(),
+                    const SliverToBoxAdapter(child: SizedBox(height: 12)),
+                    _buildPostList(),
+                    const SliverToBoxAdapter(child: SizedBox(height: 80)),
+                  ],
+                ),
+              ),
+            ),
           ),
-        ),
+          _buildBottomBar(),
+        ],
       ),
-      bottomNavigationBar: _buildBottomBar(),
     );
   }
 
@@ -212,7 +223,7 @@ class _GroupFeedScreenState extends State<GroupFeedScreen> {
           children: [
             // Back button
             GestureDetector(
-              onTap: () => Navigator.pop(context),
+              onTap: () => goBack(context),
               child: Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
@@ -449,7 +460,11 @@ class _GroupFeedScreenState extends State<GroupFeedScreen> {
   }
 
   Widget _buildBottomBar() {
-    return Container(
+    // SafeArea(top: false) keeps the bar above the gesture/nav inset now
+    // that it sits in the body instead of bottomNavigationBar.
+    return SafeArea(
+      top: false,
+      child: Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       decoration: const BoxDecoration(
         color: AppColors.background,
@@ -465,6 +480,7 @@ class _GroupFeedScreenState extends State<GroupFeedScreen> {
               decoration: BoxDecoration(
                 color: AppColors.card,
                 borderRadius: BorderRadius.circular(999),
+                border: Border.all(color: AppColors.accent, width: 1.2),
                 boxShadow: AppColors.softShadow,
               ),
               child: Row(
@@ -531,6 +547,7 @@ class _GroupFeedScreenState extends State<GroupFeedScreen> {
             ),
           ),
         ],
+      ),
       ),
     );
   }

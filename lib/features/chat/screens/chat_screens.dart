@@ -939,6 +939,8 @@ class _ChatScreenState extends State<ChatScreen> {
                       decoration: BoxDecoration(
                         color: AppColors.surface,
                         borderRadius: BorderRadius.circular(999),
+                        border:
+                            Border.all(color: AppColors.accent, width: 1.2),
                         boxShadow: AppColors.softShadow,
                       ),
                       child: TextField(

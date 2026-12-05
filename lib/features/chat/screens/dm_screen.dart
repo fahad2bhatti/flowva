@@ -5,6 +5,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flowva/core/constants/app_colors.dart';
+import 'package:flowva/core/utils/nav.dart';
 import 'package:flowva/data/repositories/dm_repository.dart';
 import 'package:flowva/data/models/dm_model.dart';
 
@@ -128,7 +129,7 @@ class _DMScreenState extends State<DMScreen> {
       titleSpacing: 0,
       leading: IconButton(
         icon: const Icon(Icons.arrow_back_rounded, color: AppColors.textSecondary),
-        onPressed: () => context.canPop() ? context.pop() : null,
+        onPressed: () => goBack(context, fallback: '/dm'),
       ),
       title: Row(
         children: [
@@ -509,6 +510,7 @@ class _DMScreenState extends State<DMScreen> {
                 decoration: BoxDecoration(
                   color: AppColors.surface,
                   borderRadius: BorderRadius.circular(999),
+                  border: Border.all(color: AppColors.accent, width: 1.2),
                   boxShadow: AppColors.softShadow,
                 ),
                 child: TextField(

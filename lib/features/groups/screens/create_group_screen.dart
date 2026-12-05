@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flowva/core/constants/app_colors.dart';
+import 'package:flowva/core/utils/nav.dart';
 import '../controllers/group_controller.dart';
 
 class CreateGroupScreen extends StatefulWidget {
@@ -73,7 +74,7 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
               child: Row(
                 children: [
                   GestureDetector(
-                    onTap: () => Navigator.pop(context),
+                    onTap: () => goBack(context),
                     child: Container(
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(

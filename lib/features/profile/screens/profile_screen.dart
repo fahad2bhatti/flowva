@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/utils/nav.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../data/models/user_model.dart';
@@ -284,7 +285,7 @@ class _CoverAndAvatar extends StatelessWidget {
               top: 12, left: 12,
               child: SafeArea(
                 child: GestureDetector(
-                  onTap: () => context.pop(),
+                  onTap: () => goBack(context),
                   child: Container(
                     width: 36, height: 36,
                     decoration: BoxDecoration(

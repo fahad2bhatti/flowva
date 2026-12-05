@@ -48,11 +48,11 @@ final ThemeData lightTheme = ThemeData(
     ),
     enabledBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(18),
-      borderSide: const BorderSide(color: AppColors.border, width: 1),
+      borderSide: const BorderSide(color: AppColors.accent, width: 1.2),
     ),
     focusedBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(18),
-      borderSide: const BorderSide(color: AppColors.accent, width: 1.4),
+      borderSide: const BorderSide(color: AppColors.accent, width: 1.8),
     ),
     hintStyle: const TextStyle(
       color: AppColors.textMuted,

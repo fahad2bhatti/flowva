@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flowva/core/constants/app_colors.dart';
+import 'package:flowva/core/utils/nav.dart';
 import '../controllers/group_controller.dart';
 
 class JoinGroupScreen extends StatefulWidget {
@@ -69,7 +70,7 @@ class _JoinGroupScreenState extends State<JoinGroupScreen> {
               child: Row(
                 children: [
                   GestureDetector(
-                    onTap: () => Navigator.pop(context),
+                    onTap: () => goBack(context),
                     child: Container(
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(

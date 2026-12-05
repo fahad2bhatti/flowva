@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/utils/nav.dart';
 
 class FlowvaAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
@@ -36,7 +37,7 @@ class FlowvaAppBar extends StatelessWidget implements PreferredSizeWidget {
               size: 18,
               color: AppColors.textPrimary,
             ),
-            onPressed: () => Navigator.of(context).pop(),
+            onPressed: () => goBack(context),
           )
               : null),
       automaticallyImplyLeading: showBack,

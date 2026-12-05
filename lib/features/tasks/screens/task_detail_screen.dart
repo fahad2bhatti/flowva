@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:go_router/go_router.dart';
+import 'package:flowva/core/utils/nav.dart';
 import 'package:flowva/core/constants/app_colors.dart';
 import 'package:flowva/core/theme/app_text_styles.dart';
 import 'package:flowva/features/tasks/controllers/task_controller.dart';
@@ -190,7 +191,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_rounded,
                 color: AppColors.textSecondary),
-            onPressed: () => context.canPop() ? context.pop() : null,
+            onPressed: () => goBack(context, fallback: widget.groupId != null ? '/group/${widget.groupId}/tasks' : '/home'),
           ),
         ),
         body: Center(
@@ -223,7 +224,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_rounded,
               color: AppColors.textSecondary),
-          onPressed: () => context.canPop() ? context.pop() : null,
+          onPressed: () => goBack(context, fallback: widget.groupId != null ? '/group/${widget.groupId}/tasks' : '/home'),
         ),
       ),
       body: SingleChildScrollView(

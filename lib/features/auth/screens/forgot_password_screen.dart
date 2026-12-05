@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/utils/nav.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../controllers/auth_controller.dart';
 import '../widgets/auth_text_field.dart';
@@ -116,7 +117,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             color: AppColors.textSecondary,
             size: 20,
           ),
-          onPressed: () => Navigator.of(context).pop(),
+          onPressed: () => goBack(context, fallback: '/auth/login'),
         ),
       ),
       body: SafeArea(
