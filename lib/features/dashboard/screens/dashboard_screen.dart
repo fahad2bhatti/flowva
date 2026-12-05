@@ -3,6 +3,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:provider/provider.dart';
 import '../controllers/dashboard_controller.dart';
 import '../widgets/workload_chart.dart';
+import '../widgets/highlights_card.dart';
 import '../widgets/deadline_calendar.dart';
 import '../../../shared/components/empty_state.dart';
 import '../../../core/constants/app_colors.dart';
@@ -52,6 +53,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
               child: ListView(
                 padding: const EdgeInsets.all(20),
                 children: [
+                  // Highlights (my activity — Atoms-style dark card)
+                  const HighlightsCard(),
+                  const SizedBox(height: 24),
+
                   // Summary cards
                   _buildSummaryCards(ctrl)
                       .animate()

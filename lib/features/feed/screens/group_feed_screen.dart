@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flowva/core/constants/app_colors.dart';
 import 'package:flowva/data/models/group_model.dart';
 import 'package:flowva/features/feed/controllers/feed_controller.dart';
@@ -377,12 +378,20 @@ class _GroupFeedScreenState extends State<GroupFeedScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      '✨ AI Daily Standup',
-                      style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600),
+                    const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.auto_awesome_rounded,
+                            size: 16, color: Colors.white),
+                        SizedBox(width: 6),
+                        Text(
+                          'AI Daily Standup',
+                          style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 4),
                     Text(
@@ -396,7 +405,10 @@ class _GroupFeedScreenState extends State<GroupFeedScreen> {
               ),
             ],
           ),
-        ),
+        )
+            .animate()
+            .fadeIn(duration: 400.ms)
+            .slideY(begin: 0.06, duration: 400.ms, curve: Curves.easeOut),
       ),
     );
   }
@@ -420,12 +432,20 @@ class _GroupFeedScreenState extends State<GroupFeedScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      '📌 PINNED',
-                      style: TextStyle(
-                          color: AppColors.accent,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.push_pin_rounded,
+                            size: 13, color: AppColors.accent),
+                        SizedBox(width: 4),
+                        Text(
+                          'PINNED',
+                          style: TextStyle(
+                              color: AppColors.accent,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600),
+                        ),
+                      ],
                     ),
                     Text(
                       'New project guidelines updated',
@@ -437,7 +457,10 @@ class _GroupFeedScreenState extends State<GroupFeedScreen> {
               ),
             ],
           ),
-        ),
+        )
+            .animate()
+            .fadeIn(duration: 400.ms)
+            .slideY(begin: 0.06, duration: 400.ms, curve: Curves.easeOut),
       ),
     );
   }

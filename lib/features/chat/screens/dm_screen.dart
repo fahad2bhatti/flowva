@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flowva/core/constants/app_colors.dart';
 import 'package:flowva/data/repositories/dm_repository.dart';
@@ -373,7 +374,10 @@ class _DMScreenState extends State<DMScreen> {
           ),
         ),
       ),
-    );
+    )
+        .animate()
+        .fadeIn(duration: 250.ms)
+        .slideY(begin: 0.05, duration: 250.ms, curve: Curves.easeOut);
   }
 
   Widget _buildReplyPreview(String content, bool isMe) {

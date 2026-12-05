@@ -136,43 +136,36 @@ class _FlowvaErrorWidgetState extends State<FlowvaErrorWidget>
       icon: Icons.wifi_off_rounded,
       color: AppColors.accent,
       bgColor: AppColors.accent,
-      emoji: '📡',
     ),
     FlowvaErrorType.firebase => _ErrorConfig(
       icon: Icons.cloud_off_rounded,
       color: AppColors.warning,
       bgColor: AppColors.warning,
-      emoji: '☁️',
     ),
     FlowvaErrorType.auth => _ErrorConfig(
-      icon: Icons.lock_outline_rounded,
+      icon: Icons.lock_rounded,
       color: AppColors.accentLight,
       bgColor: AppColors.accentLight,
-      emoji: '🔐',
     ),
     FlowvaErrorType.notFound => _ErrorConfig(
       icon: Icons.search_off_rounded,
       color: AppColors.success,
       bgColor: AppColors.success,
-      emoji: '🔍',
     ),
     FlowvaErrorType.permission => _ErrorConfig(
       icon: Icons.block_rounded,
       color: AppColors.warning,
       bgColor: AppColors.warning,
-      emoji: '🚫',
     ),
     FlowvaErrorType.crash => _ErrorConfig(
-      icon: Icons.bug_report_rounded,
+      icon: Icons.error_rounded,
       color: AppColors.error,
       bgColor: AppColors.error,
-      emoji: '💥',
     ),
     FlowvaErrorType.unknown => _ErrorConfig(
-      icon: Icons.error_outline_rounded,
+      icon: Icons.error_rounded,
       color: AppColors.error,
       bgColor: AppColors.error,
-      emoji: '⚠️',
     ),
   };
 
@@ -303,9 +296,10 @@ class _FlowvaErrorWidgetState extends State<FlowvaErrorWidget>
             ),
           ),
           child: Center(
-            child: Text(
-              cfg.emoji,
-              style: const TextStyle(fontSize: 28),
+            child: Icon(
+              cfg.icon,
+              size: 30,
+              color: cfg.color,
             ),
           ),
         ),
@@ -430,8 +424,9 @@ class FlowvaCrashScreen extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                // Big emoji
-                const Text('💥', style: TextStyle(fontSize: 64)),
+                // Big icon
+                const Icon(Icons.error_rounded,
+                    size: 64, color: AppColors.error),
                 const SizedBox(height: 24),
                 const Text(
                   'Oops! App crashed',
@@ -605,12 +600,10 @@ class _ErrorConfig {
   final IconData icon;
   final Color color;
   final Color bgColor;
-  final String emoji;
 
   const _ErrorConfig({
     required this.icon,
     required this.color,
     required this.bgColor,
-    required this.emoji,
   });
 }

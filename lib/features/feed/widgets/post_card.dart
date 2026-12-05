@@ -156,9 +156,16 @@ class PostCard extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(14, 10, 14, 0),
               child: Row(
                 children: [
-                  _reactionBubble('👍', post.reactions['like']?.length ?? 0),
-                  _reactionBubble('❤️', post.reactions['love']?.length ?? 0),
-                  _reactionBubble('🎉', post.reactions['great']?.length ?? 0),
+                  _reactionBubble(Icons.thumb_up_rounded,
+                      post.reactions['like']?.length ?? 0, isLiked),
+                  _reactionBubble(
+                      Icons.favorite_rounded,
+                      post.reactions['love']?.length ?? 0,
+                      (post.reactions['love'] ?? []).contains(currentUid)),
+                  _reactionBubble(
+                      Icons.celebration_rounded,
+                      post.reactions['great']?.length ?? 0,
+                      (post.reactions['great'] ?? []).contains(currentUid)),
                   const Spacer(),
                   Text(
                     '${post.commentCount} comment${post.commentCount == 1 ? '' : 's'}',
@@ -212,13 +219,13 @@ class PostCard extends StatelessWidget {
             ),
           ),
 
-          // Emoji Reactions Row
+          // Reactions Row
           Padding(
             padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
             child: Row(
               children: [
                 _EmojiReaction(
-                  emoji: '👍',
+                  icon: Icons.thumb_up_rounded,
                   reactionKey: 'like',
                   post: post,
                   groupId: groupId,
@@ -226,7 +233,7 @@ class PostCard extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 _EmojiReaction(
-                  emoji: '❤️',
+                  icon: Icons.favorite_rounded,
                   reactionKey: 'love',
                   post: post,
                   groupId: groupId,
@@ -234,7 +241,7 @@ class PostCard extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 _EmojiReaction(
-                  emoji: '🎉',
+                  icon: Icons.celebration_rounded,
                   reactionKey: 'great',
                   post: post,
                   groupId: groupId,
@@ -242,7 +249,7 @@ class PostCard extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 _EmojiReaction(
-                  emoji: '👀',
+                  icon: Icons.visibility_rounded,
                   reactionKey: 'reviewing',
                   post: post,
                   groupId: groupId,
@@ -250,7 +257,7 @@ class PostCard extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 _EmojiReaction(
-                  emoji: '⚠️',
+                  icon: Icons.warning_amber_rounded,
                   reactionKey: 'important',
                   post: post,
                   groupId: groupId,
@@ -270,12 +277,20 @@ class PostCard extends StatelessWidget {
     return total;
   }
 
-  Widget _reactionBubble(String emoji, int count) {
+  Widget _reactionBubble(IconData icon, int count, bool isReacted) {
     if (count == 0) return const SizedBox();
+    final color = isReacted ? AppColors.accent : AppColors.textSecondary;
     return Padding(
-      padding: const EdgeInsets.only(right: 4),
-      child: Text('$emoji $count',
-          style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+      padding: const EdgeInsets.only(right: 6),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 16, color: color),
+          const SizedBox(width: 3),
+          Text('$count',
+              style: TextStyle(fontSize: 12, color: color)),
+        ],
+      ),
     );
   }
 }
@@ -321,14 +336,14 @@ class _ActionButton extends StatelessWidget {
 }
 
 class _EmojiReaction extends StatelessWidget {
-  final String emoji;
+  final IconData icon;
   final String reactionKey;
   final PostModel post;
   final String groupId;
   final String currentUid;
 
   const _EmojiReaction({
-    required this.emoji,
+    required this.icon,
     required this.reactionKey,
     required this.post,
     required this.groupId,
@@ -357,7 +372,9 @@ class _EmojiReaction extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(emoji, style: const TextStyle(fontSize: 14)),
+            Icon(icon,
+                size: 16,
+                color: isReacted ? AppColors.accent : AppColors.textSecondary),
             if (users.isNotEmpty) ...[
               const SizedBox(width: 4),
               Text(

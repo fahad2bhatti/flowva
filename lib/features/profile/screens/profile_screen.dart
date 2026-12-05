@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../data/models/user_model.dart';
+import '../../../data/services/activity_service.dart';
+import '../widgets/activity_heatmap.dart';
 import '../controllers/profile_controller.dart';
 import '../../auth/controllers/auth_controller.dart';
 
@@ -89,6 +92,10 @@ class _ProfileHeader extends StatelessWidget {
           _NameSection(user: user, isMe: isMe),
           const SizedBox(height: 16),
           _StatsRow(user: user),
+          if (isMe) ...[
+            const SizedBox(height: 16),
+            const _ActivityCard(),
+          ],
           if (isMe && user.profileCompletion < 100) ...[
             const SizedBox(height: 12),
             _CompletionBar(percent: user.profileCompletion, user: user),
@@ -604,6 +611,90 @@ class _StatCell extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Activity Heatmap Card (GitHub-style, sirf apni profile par)
+// ─────────────────────────────────────────────────────────────────────────────
+
+class _ActivityCard extends StatelessWidget {
+  const _ActivityCard();
+
+  static const _months = [
+    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+  ];
+
+  String _fmtDay(DateTime d) => '${d.day} ${_months[d.month - 1]} ${d.year}';
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Container(
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(
+          color        : AppColors.card,
+          borderRadius : BorderRadius.circular(24),
+          boxShadow    : AppColors.softShadow,
+        ),
+        child: StreamBuilder<Map<DateTime, int>>(
+          stream: ActivityService.instance.myCompletionCounts(),
+          builder: (context, snapshot) {
+            final counts = snapshot.data ?? const <DateTime, int>{};
+            final total  = ActivityService.totalCompleted(counts);
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color        : AppColors.accentSoft,
+                        borderRadius : BorderRadius.circular(12),
+                      ),
+                      child: const Icon(Icons.grid_view_rounded,
+                          color: AppColors.accent, size: 18),
+                    ),
+                    const SizedBox(width: 10),
+                    const Text('Activity',
+                        style: AppTextStyles.headlineSmall),
+                    const Spacer(),
+                    Text(
+                      '$total tasks completed',
+                      style: const TextStyle(
+                          color      : AppColors.textSecondary,
+                          fontSize   : 12,
+                          fontFamily : 'Inter'),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                ActivityHeatmap(
+                  counts: counts,
+                  onDayTap: (day) {
+                    final c = counts[day] ?? 0;
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          '$c task${c == 1 ? '' : 's'} completed on '
+                          '${_fmtDay(day)}',
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ],
+            );
+          },
+        ),
+      )
+          .animate()
+          .fadeIn(duration: 400.ms)
+          .slideY(begin: 0.06, duration: 400.ms, curve: Curves.easeOut),
     );
   }
 }

@@ -11,6 +11,7 @@ import '../../../data/models/group_model.dart';
 import '../../tasks/controllers/task_controller.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flowva/shared/widgets/bottom_nav_bar.dart';
+import 'package:flowva/shared/widgets/task_assignment_banner.dart';
 import '../../profile/screens/profile_screen.dart';
 import 'package:flowva/features/ai/screens/ai_assistant_screen.dart';
 
@@ -731,7 +732,12 @@ class _HomeScreenState extends State<HomeScreen>
     return Scaffold(
       resizeToAvoidBottomInset: false,
       backgroundColor: AppColors.background,
-      body: SafeArea(child: _buildBody()),
+      body: Stack(
+        children: [
+          SafeArea(child: _buildBody()),
+          const TaskAssignmentBanner(),
+        ],
+      ),
       floatingActionButton: _selectedIndex == 0
           ? ScaleTransition(
         scale: _fabAnimation,
@@ -1624,9 +1630,17 @@ class _MyTaskCard extends StatelessWidget {
                           color: AppColors.success.withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(6),
                         ),
-                        child: const Text('Done ✓',
-                            style: TextStyle(fontSize: 10, color: AppColors.success,
-                                fontWeight: FontWeight.w600, fontFamily: 'Inter')),
+                        child: const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.check_rounded,
+                                size: 16, color: AppColors.success),
+                            SizedBox(width: 4),
+                            Text('Done',
+                                style: TextStyle(fontSize: 10, color: AppColors.success,
+                                    fontWeight: FontWeight.w600, fontFamily: 'Inter')),
+                          ],
+                        ),
                       ),
                   ],
                 ),

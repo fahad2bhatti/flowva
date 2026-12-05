@@ -313,7 +313,7 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
                 children: [
                   Icon(
                     isFollowing
-                        ? Icons.person_check_rounded
+                        ? Icons.check_circle_rounded
                         : Icons.person_add_rounded,
                     size: 18,
                     color: isFollowing ? AppColors.textPrimary : Colors.white,

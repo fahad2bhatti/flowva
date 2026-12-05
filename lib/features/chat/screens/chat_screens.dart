@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flowva/core/constants/app_colors.dart';
 
 class ChatScreen extends StatefulWidget {
@@ -412,7 +413,7 @@ class _ChatScreenState extends State<ChatScreen> {
                               color: AppColors.textMuted, size: 48),
                           const SizedBox(height: 12),
                           const Text(
-                            'No messages yet\nSay hello! 👋',
+                            'No messages yet\nSay hello!',
                             textAlign: TextAlign.center,
                             style: TextStyle(
                                 color: AppColors.textSecondary, fontSize: 14),
@@ -900,7 +901,10 @@ class _ChatScreenState extends State<ChatScreen> {
           ),
         ),
       ),
-    );
+    )
+        .animate()
+        .fadeIn(duration: 250.ms)
+        .slideY(begin: 0.05, duration: 250.ms, curve: Curves.easeOut);
   }
 
   // @mention highlight — text color depends on bubble (ink vs white)

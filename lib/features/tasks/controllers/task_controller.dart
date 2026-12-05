@@ -100,6 +100,27 @@ class TaskController {
       'createdAt'      : FieldValue.serverTimestamp(),
     });
 
+    // In-app notification for the assignee (when the task is assigned
+    // to someone else). The banner listens to this doc and shows the
+    // orange assignment card.
+    if (assignedTo != currentUser.uid) {
+      final notifRef = _firestore
+          .collection('notifications')
+          .doc(assignedTo)
+          .collection('items')
+          .doc();
+      batch.set(notifRef, {
+        'type': 'task_assigned',
+        'title': 'New task assigned',
+        'body': title,
+        'isRead': false,
+        'actionData': {'groupId': groupId, 'taskId': taskRef.id},
+        'senderId': currentUser.uid,
+        'senderName': assignerName,
+        'timestamp': FieldValue.serverTimestamp(),
+      });
+    }
+
     await batch.commit();
   }
 
