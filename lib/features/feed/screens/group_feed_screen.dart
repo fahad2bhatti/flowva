@@ -207,8 +207,8 @@ class _GroupFeedScreenState extends State<GroupFeedScreen> {
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
                   color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.border),
+                  shape: BoxShape.circle,
+                  boxShadow: AppColors.softShadow,
                 ),
                 child: const Icon(Icons.arrow_back_rounded,
                     color: AppColors.textSecondary, size: 20),
@@ -220,7 +220,8 @@ class _GroupFeedScreenState extends State<GroupFeedScreen> {
             Container(
               width: 36,
               height: 36,
-              decoration: BoxDecoration(color: groupColor, shape: BoxShape.circle),
+              decoration: const BoxDecoration(
+                  gradient: AppColors.accentGradient, shape: BoxShape.circle),
               child: const Icon(Icons.group_rounded, color: Colors.white, size: 18),
             ),
             const SizedBox(width: 10),
@@ -234,8 +235,9 @@ class _GroupFeedScreenState extends State<GroupFeedScreen> {
                     widget.group.name,
                     style: const TextStyle(
                         color: AppColors.textPrimary,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700),
+                        fontSize: 19,
+                        fontWeight: FontWeight.w600,
+                        fontFamily: 'serif'),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -253,8 +255,8 @@ class _GroupFeedScreenState extends State<GroupFeedScreen> {
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
                 color: AppColors.surface,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.border),
+                shape: BoxShape.circle,
+                boxShadow: AppColors.softShadow,
               ),
               child: const Icon(Icons.people_outline_rounded,
                   color: AppColors.textSecondary, size: 20),
@@ -352,14 +354,11 @@ class _GroupFeedScreenState extends State<GroupFeedScreen> {
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
         child: Container(
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            gradient: LinearGradient(colors: [
-              AppColors.accent.withValues(alpha: 0.12),
-              AppColors.surface,
-            ]),
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.accent.withValues(alpha: 0.2)),
+            gradient: AppColors.accentGradient,
+            borderRadius: BorderRadius.circular(24),
+            boxShadow: AppColors.softShadow,
           ),
           child: Row(
             children: [
@@ -367,29 +366,30 @@ class _GroupFeedScreenState extends State<GroupFeedScreen> {
                 width: 36,
                 height: 36,
                 decoration: BoxDecoration(
-                  color: AppColors.accent.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(10),
+                  color: Colors.white.withValues(alpha: 0.22),
+                  borderRadius: BorderRadius.circular(12),
                 ),
                 child: const Icon(Icons.auto_awesome_rounded,
-                    color: AppColors.accent, size: 20),
+                    color: Colors.white, size: 20),
               ),
               const SizedBox(width: 12),
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    const Text(
                       '✨ AI Daily Standup',
                       style: TextStyle(
-                          color: AppColors.accent,
+                          color: Colors.white,
                           fontSize: 13,
                           fontWeight: FontWeight.w600),
                     ),
-                    SizedBox(height: 4),
+                    const SizedBox(height: 4),
                     Text(
                       '5 tasks completed • 2 in progress',
                       style: TextStyle(
-                          color: AppColors.textSecondary, fontSize: 12),
+                          color: Colors.white.withValues(alpha: 0.85),
+                          fontSize: 12),
                     ),
                   ],
                 ),
@@ -409,8 +409,8 @@ class _GroupFeedScreenState extends State<GroupFeedScreen> {
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
             color: AppColors.card,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.border),
+            borderRadius: BorderRadius.circular(24),
+            boxShadow: AppColors.softShadow,
           ),
           child: const Row(
             children: [
@@ -501,9 +501,8 @@ class _GroupFeedScreenState extends State<GroupFeedScreen> {
   Widget _buildBottomBar() {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        border: Border(top: BorderSide(color: AppColors.border)),
+      decoration: const BoxDecoration(
+        color: AppColors.background,
       ),
       child: Row(
         children: [
@@ -516,8 +515,8 @@ class _GroupFeedScreenState extends State<GroupFeedScreen> {
                 const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                 decoration: BoxDecoration(
                   color: AppColors.card,
-                  borderRadius: BorderRadius.circular(24),
-                  border: Border.all(color: AppColors.border),
+                  borderRadius: BorderRadius.circular(999),
+                  boxShadow: AppColors.softShadow,
                 ),
                 child: const Row(
                   children: [
@@ -539,8 +538,8 @@ class _GroupFeedScreenState extends State<GroupFeedScreen> {
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               color: AppColors.card,
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: AppColors.border),
+              shape: BoxShape.circle,
+              boxShadow: AppColors.softShadow,
             ),
             child: const Icon(Icons.attach_file,
                 color: AppColors.textMuted, size: 20),
@@ -552,9 +551,9 @@ class _GroupFeedScreenState extends State<GroupFeedScreen> {
             onTap: _openCreateTask,
             child: Container(
               padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: AppColors.accent,
-                borderRadius: BorderRadius.circular(24),
+              decoration: const BoxDecoration(
+                color: AppColors.ink,
+                shape: BoxShape.circle,
               ),
               child: const Icon(Icons.add_task_rounded,
                   color: Colors.white, size: 20),
@@ -611,8 +610,8 @@ class _TaskCard extends StatelessWidget {
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
             color: AppColors.card,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.border),
+            borderRadius: BorderRadius.circular(24),
+            boxShadow: AppColors.softShadow,
           ),
           child: Row(
             children: [
@@ -622,7 +621,7 @@ class _TaskCard extends StatelessWidget {
                 height: 40,
                 decoration: BoxDecoration(
                   color: pColor.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(12),
                 ),
                 child: Icon(Icons.flag_rounded, color: pColor, size: 22),
               ),
@@ -695,10 +694,10 @@ class _TaskCard extends StatelessWidget {
               else
                 Container(
                   padding: const EdgeInsets.symmetric(
-                      horizontal: 10, vertical: 5),
+                      horizontal: 12, vertical: 6),
                   decoration: BoxDecoration(
-                    color: AppColors.accent,
-                    borderRadius: BorderRadius.circular(20),
+                    color: AppColors.ink,
+                    borderRadius: BorderRadius.circular(999),
                   ),
                   child: const Text(
                     'View',
@@ -736,7 +735,7 @@ class _CreatePostSheet extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
         decoration: const BoxDecoration(
           color: AppColors.card,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -758,17 +757,17 @@ class _CreatePostSheet extends StatelessWidget {
               'Create Post',
               style: TextStyle(
                   color: AppColors.textPrimary,
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold),
+                  fontSize: 20,
+                  fontWeight: FontWeight.w600,
+                  fontFamily: 'serif'),
             ),
             const SizedBox(height: 16),
 
             // Text field
             Container(
               decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: AppColors.border),
+                color: AppColors.cardAlt,
+                borderRadius: BorderRadius.circular(20),
               ),
               child: TextField(
                 controller: controller,
@@ -800,14 +799,14 @@ class _CreatePostSheet extends StatelessWidget {
                 ),
                 const Spacer(),
                 SizedBox(
-                  width: 80,
-                  height: 38,
+                  width: 96,
+                  height: 40,
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.accent,
+                      backgroundColor: AppColors.ink,
                       foregroundColor: Colors.white,
                       shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12)),
+                          borderRadius: BorderRadius.circular(999)),
                       elevation: 0,
                     ),
                     onPressed: isPosting ? null : onPost,
@@ -914,7 +913,10 @@ class _UnifiedFeedList extends StatelessWidget {
                   if (item.isTask) {
                     return _FeedTaskCard(event: item.taskData!);
                   }
-                  return PostCard(post: item.post!, groupId: group.id);
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: PostCard(post: item.post!, groupId: group.id),
+                  );
                 },
                 childCount: all.length,
               ),
@@ -934,8 +936,8 @@ class _UnifiedFeedList extends StatelessWidget {
           Container(
             width: 72,
             height: 72,
-            decoration: BoxDecoration(
-              color: AppColors.accent.withValues(alpha: 0.1),
+            decoration: const BoxDecoration(
+              color: AppColors.accentSoft,
               shape: BoxShape.circle,
             ),
             child: const Icon(Icons.chat_bubble_outline_rounded,
@@ -1007,8 +1009,8 @@ class _FeedTaskCard extends StatelessWidget {
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: AppColors.card,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.border),
+          borderRadius: BorderRadius.circular(24),
+          boxShadow: AppColors.softShadow,
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,

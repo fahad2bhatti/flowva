@@ -367,7 +367,7 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
               child: Container(
                 width: 48, height: 48,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF0E0E1A),
+                  color: AppColors.surface,
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(color: AppColors.border),
                 ),
@@ -409,7 +409,7 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
               child: Container(
                 width: 48, height: 48,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF0E0E1A),
+                  color: AppColors.surface,
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(color: AppColors.border),
                 ),
@@ -457,7 +457,7 @@ class _ReadOnly extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
       decoration: BoxDecoration(
-        color: const Color(0xFF0E0E1A),
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: AppColors.border),
       ),
@@ -502,7 +502,7 @@ class _Input extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFF0E0E1A),
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: AppColors.border),
       ),
@@ -577,7 +577,7 @@ class _ChipWrap extends StatelessWidget {
             decoration: BoxDecoration(
               color: isSelected
                   ? AppColors.accent.withValues(alpha: 0.12)
-                  : const Color(0xFF0E0E1A),
+                  : AppColors.surface,
               borderRadius: BorderRadius.circular(20),
               border: Border.all(
                 color: isSelected ? AppColors.accent : AppColors.border,

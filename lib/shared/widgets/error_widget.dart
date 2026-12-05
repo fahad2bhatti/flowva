@@ -134,26 +134,26 @@ class _FlowvaErrorWidgetState extends State<FlowvaErrorWidget>
   _ErrorConfig get _config => switch (widget.type) {
     FlowvaErrorType.network => _ErrorConfig(
       icon: Icons.wifi_off_rounded,
-      color: const Color(0xFF6366F1),
-      bgColor: const Color(0xFF6366F1),
+      color: AppColors.accent,
+      bgColor: AppColors.accent,
       emoji: '📡',
     ),
     FlowvaErrorType.firebase => _ErrorConfig(
       icon: Icons.cloud_off_rounded,
-      color: const Color(0xFFFFB347),
-      bgColor: const Color(0xFFFFB347),
+      color: AppColors.warning,
+      bgColor: AppColors.warning,
       emoji: '☁️',
     ),
     FlowvaErrorType.auth => _ErrorConfig(
       icon: Icons.lock_outline_rounded,
-      color: const Color(0xFF8B5CF6),
-      bgColor: const Color(0xFF8B5CF6),
+      color: AppColors.accentLight,
+      bgColor: AppColors.accentLight,
       emoji: '🔐',
     ),
     FlowvaErrorType.notFound => _ErrorConfig(
       icon: Icons.search_off_rounded,
-      color: const Color(0xFF14B8A6),
-      bgColor: const Color(0xFF14B8A6),
+      color: AppColors.success,
+      bgColor: AppColors.success,
       emoji: '🔍',
     ),
     FlowvaErrorType.permission => _ErrorConfig(
@@ -333,9 +333,9 @@ class FlowvaErrorBanner extends StatelessWidget {
   });
 
   Color get _color => switch (type) {
-    FlowvaErrorType.network   => const Color(0xFF6366F1),
-    FlowvaErrorType.firebase  => const Color(0xFFFFB347),
-    FlowvaErrorType.auth      => const Color(0xFF8B5CF6),
+    FlowvaErrorType.network   => AppColors.accent,
+    FlowvaErrorType.firebase  => AppColors.warning,
+    FlowvaErrorType.auth      => AppColors.accentLight,
     FlowvaErrorType.permission => AppColors.warning,
     _                         => AppColors.error,
   };
@@ -586,7 +586,7 @@ class FlowvaSnackbar {
             ),
           ],
         ),
-        backgroundColor: const Color(0xFF6366F1),
+        backgroundColor: AppColors.accent,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(10)),

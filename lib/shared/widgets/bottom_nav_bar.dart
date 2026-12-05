@@ -18,7 +18,12 @@ class NavItem {
 }
 
 // ─────────────────────────────────────────────
-// Bottom Nav Bar Widget
+// Bottom Nav Bar — Atoms-style floating pill
+//
+// White floating pill with a soft warm shadow. The selected item becomes
+// a black (ink) pill with icon + label; other items are icon-only.
+// The middle slot (index 2, Tasks) stays empty — the gradient FAB
+// floats in the centre gap (see home_screen.dart).
 // ─────────────────────────────────────────────
 
 class BottomNavBar extends StatelessWidget {
@@ -61,33 +66,33 @@ class BottomNavBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BottomAppBar(
-      color: AppColors.surface,
-      shape: const CircularNotchedRectangle(),
-      notchMargin: 8.0,
-      clipBehavior: Clip.antiAlias,
-      elevation: 0,
-      padding: EdgeInsets.zero,
-      child: Container(
-        height: 60,
-        decoration: const BoxDecoration(
-          border: Border(
-            top: BorderSide(color: AppColors.border, width: 0.5),
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 14),
+        child: Container(
+          height: 64,
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(color: AppColors.border),
+            boxShadow: AppColors.softShadow,
           ),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceAround,
-          children: List.generate(items.length, (i) {
-            // Middle slot — FAB ke liye space
-            if (i == 2) return const SizedBox(width: 56);
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: List.generate(items.length, (i) {
+              // Middle slot — FAB ke liye space
+              if (i == 2) return const SizedBox(width: 52);
 
-            final isSelected = selectedIndex == i;
-            return _NavBarItem(
-              item: items[i],
-              isSelected: isSelected,
-              onTap: () => onItemSelected(i),
-            );
-          }),
+              final isSelected = selectedIndex == i;
+              return _NavBarItem(
+                item: items[i],
+                isSelected: isSelected,
+                onTap: () => onItemSelected(i),
+              );
+            }),
+          ),
         ),
       ),
     );
@@ -113,38 +118,41 @@ class _NavBarItem extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: onTap,
+      behavior: HitTestBehavior.opaque,
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-        decoration: BoxDecoration(
-          color: isSelected
-              ? AppColors.accent.withValues(alpha: 0.12)
-              : Colors.transparent,
-          borderRadius: BorderRadius.circular(12),
+        duration: const Duration(milliseconds: 260),
+        curve: Curves.easeOutCubic,
+        padding: EdgeInsets.symmetric(
+          horizontal: isSelected ? 16 : 12,
+          vertical: 9,
         ),
-        child: Column(
+        decoration: BoxDecoration(
+          color: isSelected ? AppColors.ink : Colors.transparent,
+          borderRadius: BorderRadius.circular(999),
+        ),
+        child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
               isSelected ? item.activeIcon : item.icon,
-              color: isSelected ? AppColors.accent : AppColors.textMuted,
+              color: isSelected ? Colors.white : AppColors.textMuted,
               size: 22,
             ),
-            const SizedBox(height: 3),
-            Text(
-              item.label,
-              style: TextStyle(
-                color: isSelected ? AppColors.accent : AppColors.textMuted,
-                fontSize: 10,
-                fontWeight:
-                isSelected ? FontWeight.w600 : FontWeight.normal,
-                fontFamily: 'Inter',
+            if (isSelected) ...[
+              const SizedBox(width: 7),
+              Text(
+                item.label,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
+                  fontFamily: 'Inter',
+                ),
               ),
-            ),
+            ],
           ],
         ),
       ),
     );
   }
 }
-

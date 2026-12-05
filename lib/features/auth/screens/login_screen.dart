@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 import '../controllers/auth_controller.dart';
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/theme/app_text_styles.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -119,7 +121,7 @@ class _LoginScreenState extends State<LoginScreen>
     final size = MediaQuery.of(context).size;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light,
+      value: SystemUiOverlayStyle.dark,
       child: Scaffold(
         backgroundColor: AppColors.background,
         resizeToAvoidBottomInset: true,
@@ -154,15 +156,7 @@ class _LoginScreenState extends State<LoginScreen>
       width: double.infinity,
       height: size.height * 0.42,
       decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Color(0xFF0A0A0F),
-            Color(0xFF0F1117),
-            Color(0xFF0A0A0F),
-          ],
-        ),
+        gradient: AppColors.peachGradient,
       ),
       child: Stack(
         alignment: Alignment.center,
@@ -213,14 +207,7 @@ class _LoginScreenState extends State<LoginScreen>
                 height: 148,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  gradient: const LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      Color(0xFF4B5563),
-                      Color(0xFF374151),
-                    ],
-                  ),
+                  gradient: AppColors.accentGradient,
                   boxShadow: [
                     BoxShadow(
                       color: AppColors.accent.withValues(alpha: 0.25),
@@ -244,6 +231,7 @@ class _LoginScreenState extends State<LoginScreen>
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
+        boxShadow: AppColors.softShadow,
       ),
       padding: const EdgeInsets.fromLTRB(24, 32, 24, 32),
       child: Form(
@@ -252,14 +240,13 @@ class _LoginScreenState extends State<LoginScreen>
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
+              'WELCOME BACK',
+              style: AppTextStyles.label,
+            ),
+            const SizedBox(height: 8),
+            const Text(
               'Welcome back',
-              style: TextStyle(
-                fontSize: 26,
-                fontWeight: FontWeight.w700,
-                color: AppColors.textPrimary,
-                letterSpacing: -0.5,
-                fontFamily: 'Inter',
-              ),
+              style: AppTextStyles.headline,
             ),
             const SizedBox(height: 6),
             const Text(
@@ -279,7 +266,7 @@ class _LoginScreenState extends State<LoginScreen>
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                 decoration: BoxDecoration(
                   color: AppColors.error.withValues(alpha: 0.10),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(16),
                   border: Border.all(
                     color: AppColors.error.withValues(alpha: 0.30),
                   ),
@@ -457,17 +444,9 @@ class _LoginScreenState extends State<LoginScreen>
         width: double.infinity,
         height: 54,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
-          color: AppColors.accent,
-          boxShadow: _isLoading
-              ? []
-              : [
-            BoxShadow(
-              color: AppColors.accent.withValues(alpha: 0.25),
-              blurRadius: 16,
-              offset: const Offset(0, 4),
-            ),
-          ],
+          borderRadius: BorderRadius.circular(999),
+          color: AppColors.ink,
+          boxShadow: _isLoading ? [] : AppColors.softShadow,
         ),
         child: Center(
           child: _isLoading
@@ -530,7 +509,10 @@ class _LoginScreenState extends State<LoginScreen>
            ),
          ),
       ],
-    );
+    ).animate().fadeIn(
+          duration: const Duration(milliseconds: 400),
+          delay: const Duration(milliseconds: 150),
+        ).slideY(begin: 0.08, curve: Curves.easeOut);
   }
 }
 

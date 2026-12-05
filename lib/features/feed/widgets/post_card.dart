@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flowva/core/constants/app_colors.dart';
 import 'package:flowva/data/models/post_model.dart';
 import 'package:flowva/features/feed/controllers/feed_controller.dart';
@@ -30,14 +31,11 @@ class PostCard extends StatelessWidget {
     final isLiked = likeUsers.contains(currentUid);
 
     return Container(
-      margin: const EdgeInsets.only(bottom: 12),
+      margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
         color: AppColors.card,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: AppColors.border,
-          width: 0.5,
-        ),
+        borderRadius: BorderRadius.circular(28),
+        boxShadow: AppColors.softShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -51,13 +49,9 @@ class PostCard extends StatelessWidget {
                 Container(
                   width: 44,
                   height: 44,
-                  decoration: BoxDecoration(
-                    color: AppColors.accent,
+                  decoration: const BoxDecoration(
+                    gradient: AppColors.accentGradient,
                     shape: BoxShape.circle,
-                    border: Border.all(
-                      color: AppColors.accent.withValues(alpha: 0.3),
-                      width: 1.5,
-                    ),
                   ),
                   alignment: Alignment.center,
                   child: Text(
@@ -90,8 +84,8 @@ class PostCard extends StatelessWidget {
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 7, vertical: 2),
                             decoration: BoxDecoration(
-                              color: AppColors.accent.withValues(alpha: 0.12),
-                              borderRadius: BorderRadius.circular(6),
+                              color: AppColors.cardAlt,
+                              borderRadius: BorderRadius.circular(999),
                             ),
                             child: Text(
                               post.authorRole,
@@ -142,14 +136,17 @@ class PostCard extends StatelessWidget {
 
           // Image (if any)
           if (post.fileUrls.isNotEmpty)
-            ClipRRect(
-              borderRadius: BorderRadius.zero,
-              child: Image.network(
-                post.fileUrls.first,
-                width: double.infinity,
-                height: 200,
-                fit: BoxFit.cover,
-                errorBuilder: (_, _, _) => const SizedBox(),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(20),
+                child: Image.network(
+                  post.fileUrls.first,
+                  width: double.infinity,
+                  height: 200,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, _, _) => const SizedBox(),
+                ),
               ),
             ),
 
@@ -264,7 +261,7 @@ class PostCard extends StatelessWidget {
           ),
         ],
       ),
-    );
+    ).animate().fadeIn(duration: 400.ms).slideY(begin: 0.08, end: 0, duration: 400.ms, curve: Curves.easeOut);
   }
 
   int _totalReactions(PostModel post) {
@@ -350,15 +347,11 @@ class _EmojiReaction extends StatelessWidget {
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         decoration: BoxDecoration(
-          color: isReacted
-              ? AppColors.accent.withValues(alpha: 0.12)
-              : AppColors.surface,
-          borderRadius: BorderRadius.circular(20),
+          color: isReacted ? AppColors.accentSoft : AppColors.cardAlt,
+          borderRadius: BorderRadius.circular(999),
           border: Border.all(
-            color: isReacted
-                ? AppColors.accent.withValues(alpha: 0.3)
-                : AppColors.border,
-            width: 0.5,
+            color: isReacted ? AppColors.accent : Colors.transparent,
+            width: 1,
           ),
         ),
         child: Row(

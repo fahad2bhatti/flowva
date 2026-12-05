@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/theme/app_text_styles.dart';
 import '../controllers/auth_controller.dart';
 import '../widgets/auth_text_field.dart';
 import '../widgets/auth_button.dart';
@@ -94,8 +96,8 @@ class _SignupScreenState extends State<SignupScreen> {
                       width: 70,
                       height: 70,
                       decoration: BoxDecoration(
-                        color: AppColors.accent,
-                        borderRadius: BorderRadius.circular(16),
+                        gradient: AppColors.accentGradient,
+                        borderRadius: BorderRadius.circular(24),
                         boxShadow: [
                           BoxShadow(
                             color: AppColors.accent.withValues(alpha: 0.25),
@@ -119,16 +121,19 @@ class _SignupScreenState extends State<SignupScreen> {
                   const SizedBox(height: 16),
                   const Center(
                     child: Text(
-                      'Create Account',
-                      style: TextStyle(
-                        color: AppColors.textPrimary,
-                        fontSize: 28,
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: -0.5,
-                        fontFamily: 'Inter',
-                      ),
+                      'JOIN FLOWVA',
+                      style: AppTextStyles.label,
                     ),
                   ),
+                  const SizedBox(height: 8),
+                  Center(
+                    child: const Text(
+                      'Create Account',
+                      style: AppTextStyles.headline,
+                    ),
+                  ).animate().fadeIn(
+                        duration: const Duration(milliseconds: 400),
+                      ).slideY(begin: 0.08, curve: Curves.easeOut),
                   const SizedBox(height: 8),
                   const Center(
                     child: Text(
@@ -196,7 +201,10 @@ class _SignupScreenState extends State<SignupScreen> {
                     text: 'Sign Up',
                     onPressed: _handleSignup,
                     isLoading: _isLoading,
-                  ),
+                  ).animate().fadeIn(
+                        duration: const Duration(milliseconds: 400),
+                        delay: const Duration(milliseconds: 200),
+                      ).slideY(begin: 0.08, curve: Curves.easeOut),
                   const SizedBox(height: 24),
 
                   Row(

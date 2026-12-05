@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import '../models/subtask_model.dart';
 import '../models/task_model.dart';
 
 class TaskRepository {
@@ -40,9 +41,11 @@ class TaskRepository {
         .orderBy('createdAt', descending: true)
         .limit(20)
         .snapshots()
-        .map((snap) => snap.docs
-        .map((doc) => TaskModel.fromMap(doc.data(), doc.id))
-        .toList());
+        .map(
+          (snap) => snap.docs
+              .map((doc) => TaskModel.fromMap(doc.data(), doc.id))
+              .toList(),
+        );
   }
 
   // ─────────────────────────────────────────────
@@ -56,9 +59,11 @@ class TaskRepository {
         .orderBy('createdAt', descending: true)
         .limit(20)
         .snapshots()
-        .map((snap) => snap.docs
-        .map((doc) => TaskModel.fromMap(doc.data(), doc.id))
-        .toList());
+        .map(
+          (snap) => snap.docs
+              .map((doc) => TaskModel.fromMap(doc.data(), doc.id))
+              .toList(),
+        );
   }
 
   // ─────────────────────────────────────────────
@@ -66,7 +71,10 @@ class TaskRepository {
   // ─────────────────────────────────────────────
 
   Future<bool> updateTaskStatus(
-      String groupId, String taskId, String status) async {
+    String groupId,
+    String taskId,
+    String status,
+  ) async {
     try {
       await _firestore
           .collection('groups')
@@ -74,9 +82,9 @@ class TaskRepository {
           .collection('tasks')
           .doc(taskId)
           .update({
-        'status': status,
-        'updatedAt': FieldValue.serverTimestamp(),
-      });
+            'status': status,
+            'updatedAt': FieldValue.serverTimestamp(),
+          });
       return true;
     } catch (e) {
       return false;
@@ -88,7 +96,10 @@ class TaskRepository {
   // ─────────────────────────────────────────────
 
   Future<bool> assignTask(
-      String groupId, String taskId, String assigneeId) async {
+    String groupId,
+    String taskId,
+    String assigneeId,
+  ) async {
     try {
       await _firestore
           .collection('groups')
@@ -96,9 +107,80 @@ class TaskRepository {
           .collection('tasks')
           .doc(taskId)
           .update({
-        'assigneeId': assigneeId,
-        'updatedAt': FieldValue.serverTimestamp(),
+            'assigneeId': assigneeId,
+            'updatedAt': FieldValue.serverTimestamp(),
+          });
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  // ─────────────────────────────────────────────
+  // Subtasks — groups/{groupId}/tasks/{taskId}/subtasks
+  // ─────────────────────────────────────────────
+
+  CollectionReference<Map<String, dynamic>> _subtasksRef(
+    String groupId,
+    String taskId,
+  ) => _firestore
+      .collection('groups')
+      .doc(groupId)
+      .collection('tasks')
+      .doc(taskId)
+      .collection('subtasks');
+
+  Stream<List<SubtaskModel>> getSubtasks(String groupId, String taskId) {
+    return _subtasksRef(groupId, taskId)
+        .orderBy('order')
+        .orderBy('createdAt')
+        .snapshots()
+        .map(
+          (snap) =>
+              snap.docs.map((doc) => SubtaskModel.fromFirestore(doc)).toList(),
+        );
+  }
+
+  Future<bool> addSubtask(String groupId, String taskId, String title) async {
+    try {
+      // New subtasks go at the end of the list.
+      final existing = await _subtasksRef(groupId, taskId).get();
+      await _subtasksRef(groupId, taskId).add({
+        'title': title,
+        'isCompleted': false,
+        'createdAt': FieldValue.serverTimestamp(),
+        'order': existing.docs.length,
       });
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  Future<bool> toggleSubtask(
+    String groupId,
+    String taskId,
+    String subtaskId,
+    bool isCompleted,
+  ) async {
+    try {
+      await _subtasksRef(
+        groupId,
+        taskId,
+      ).doc(subtaskId).update({'isCompleted': isCompleted});
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  Future<bool> deleteSubtask(
+    String groupId,
+    String taskId,
+    String subtaskId,
+  ) async {
+    try {
+      await _subtasksRef(groupId, taskId).doc(subtaskId).delete();
       return true;
     } catch (e) {
       return false;

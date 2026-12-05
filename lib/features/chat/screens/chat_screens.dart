@@ -235,7 +235,7 @@ class _ChatScreenState extends State<ChatScreen> {
           .collection('groups')
           .doc(widget.groupId)
           .collection('channels')
-          .doc('general')
+          .doc(widget.channelName)
           .collection('messages')
           .add(firestoreData);
 
@@ -298,7 +298,7 @@ class _ChatScreenState extends State<ChatScreen> {
         .collection('groups')
         .doc(widget.groupId)
         .collection('channels')
-        .doc('general')
+        .doc(widget.channelName)
         .collection('messages')
         .doc(messageId);
 
@@ -340,10 +340,10 @@ class _ChatScreenState extends State<ChatScreen> {
 
   Color _getRoleColor(String role) {
     return switch (role) {
-      'owner'   => const Color(0xFFFF6B6B),
-      'manager' => const Color(0xFFFFB347),
+      'owner'   => AppColors.error,
+      'manager' => AppColors.warning,
       'member'  => AppColors.primary,
-      _         => Colors.blueGrey,
+      _         => AppColors.textMuted,
     };
   }
 
@@ -369,13 +369,13 @@ class _ChatScreenState extends State<ChatScreen> {
                     fontWeight: FontWeight.bold)),
             Text(widget.channelName,
                 style:
-                const TextStyle(color: Colors.white, fontSize: 16)),
+                const TextStyle(color: AppColors.textPrimary, fontSize: 16)),
           ],
         ),
-        iconTheme: const IconThemeData(color: Colors.white),
+        iconTheme: const IconThemeData(color: AppColors.textPrimary),
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(1),
-          child: Container(color: AppColors.surface, height: 1),
+          child: Container(color: AppColors.border, height: 1),
         ),
       ),
       body: SafeArea(
@@ -388,7 +388,7 @@ class _ChatScreenState extends State<ChatScreen> {
                     .collection('groups')
                     .doc(widget.groupId)
                     .collection('channels')
-                    .doc('general')
+                    .doc(widget.channelName)
                     .collection('messages')
                     .orderBy('timestamp', descending: false)
                     .limit(50)
@@ -408,14 +408,14 @@ class _ChatScreenState extends State<ChatScreen> {
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(Icons.chat_bubble_outline,
-                              color: Colors.grey[700], size: 48),
+                          const Icon(Icons.chat_bubble_outline,
+                              color: AppColors.textMuted, size: 48),
                           const SizedBox(height: 12),
-                          Text(
+                          const Text(
                             'No messages yet\nSay hello! 👋',
                             textAlign: TextAlign.center,
                             style: TextStyle(
-                                color: Colors.grey[600], fontSize: 14),
+                                color: AppColors.textSecondary, fontSize: 14),
                           ),
                         ],
                       ),
@@ -493,11 +493,11 @@ class _ChatScreenState extends State<ChatScreen> {
             if (_showMentions)
               Container(
                 constraints: const BoxConstraints(maxHeight: 160),
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   color: AppColors.surface,
                   border: Border(
                       top: BorderSide(
-                          color: Colors.white.withValues(alpha: 0.08))),
+                          color: AppColors.border)),
                 ),
                 child: ListView.builder(
                   shrinkWrap: true,
@@ -579,17 +579,12 @@ class _ChatScreenState extends State<ChatScreen> {
                 ),
               ),
 
-            // Input bar
+            // Input bar — floating white pill on cream
             Container(
               padding: const EdgeInsets.symmetric(
                   horizontal: 12, vertical: 10),
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                border: Border(
-                  top: BorderSide(
-                      color: Colors.white.withValues(alpha: 0.08),
-                      width: 1),
-                ),
+              decoration: const BoxDecoration(
+                color: AppColors.background,
               ),
               child: Row(
                 children: [
@@ -598,22 +593,19 @@ class _ChatScreenState extends State<ChatScreen> {
                       padding: const EdgeInsets.symmetric(
                           horizontal: 14, vertical: 8),
                       decoration: BoxDecoration(
-                        color: AppColors.background,
-                        borderRadius: BorderRadius.circular(24),
-                        border: Border.all(
-                          color:
-                          Colors.white.withValues(alpha: 0.08),
-                        ),
+                        color: AppColors.surface,
+                        borderRadius: BorderRadius.circular(999),
+                        boxShadow: AppColors.softShadow,
                       ),
                       child: TextField(
                         controller: _controller,
                         style: const TextStyle(
-                            color: Colors.white, fontSize: 14),
+                            color: AppColors.textPrimary, fontSize: 14),
                         decoration: InputDecoration(
                           hintText:
                           'Message #${widget.channelName}',
-                          hintStyle: TextStyle(
-                              color: Colors.grey[600], fontSize: 14),
+                          hintStyle: const TextStyle(
+                              color: AppColors.textMuted, fontSize: 14),
                           border: InputBorder.none,
                           isDense: true,
                         ),
@@ -626,8 +618,8 @@ class _ChatScreenState extends State<ChatScreen> {
                     onTap: _sendMessage,
                     child: Container(
                       padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        color: AppColors.primary,
+                      decoration: const BoxDecoration(
+                        color: AppColors.ink,
                         shape: BoxShape.circle,
                       ),
                       child: const Icon(Icons.send_rounded,
@@ -695,7 +687,7 @@ class _ChatScreenState extends State<ChatScreen> {
               if (!isMe) ...[
                 CircleAvatar(
                   radius: 16,
-                  backgroundColor: AppColors.surface,
+                  backgroundColor: AppColors.accentSoft,
                   child: Text(
                     senderName.isNotEmpty
                         ? senderName[0].toUpperCase()
@@ -724,7 +716,7 @@ class _ChatScreenState extends State<ChatScreen> {
                           children: [
                             Text(senderName,
                                 style: const TextStyle(
-                                    color: Colors.white70,
+                                    color: AppColors.textPrimary,
                                     fontSize: 12,
                                     fontWeight:
                                     FontWeight.w600)),
@@ -764,8 +756,9 @@ class _ChatScreenState extends State<ChatScreen> {
                         padding: const EdgeInsets.symmetric(
                             horizontal: 10, vertical: 6),
                         decoration: BoxDecoration(
-                          color: Colors.black
-                              .withValues(alpha: 0.2),
+                          color: isMe
+                              ? Colors.white.withValues(alpha: 0.14)
+                              : AppColors.cardAlt,
                           borderRadius:
                           BorderRadius.circular(8),
                           border: Border(
@@ -807,33 +800,29 @@ class _ChatScreenState extends State<ChatScreen> {
                             horizontal: 14, vertical: 10),
                         decoration: BoxDecoration(
                           color: isMe
-                              ? AppColors.primary
+                              ? AppColors.ink
                               : AppColors.surface,
                           borderRadius: BorderRadius.only(
                             topLeft:
-                            const Radius.circular(16),
+                            const Radius.circular(22),
                             topRight:
-                            const Radius.circular(16),
+                            const Radius.circular(22),
                             bottomLeft:
-                            Radius.circular(isMe ? 16 : 4),
+                            Radius.circular(isMe ? 22 : 4),
                             bottomRight:
-                            Radius.circular(isMe ? 4 : 16),
+                            Radius.circular(isMe ? 4 : 22),
                           ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black
-                                  .withValues(alpha: 0.2),
-                              blurRadius: 4,
-                              offset: const Offset(0, 2),
-                            ),
-                          ],
+                          border: isMe
+                              ? null
+                              : Border.all(color: AppColors.border),
+                          boxShadow: AppColors.softShadow,
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Flexible(
                               child: _buildMessageText(
-                                  messageText),
+                                  messageText, isMe: isMe),
                             ),
                             if (isPending) ...[
                               const SizedBox(width: 6),
@@ -882,11 +871,10 @@ class _ChatScreenState extends State<ChatScreen> {
                                     vertical: 3),
                                 decoration: BoxDecoration(
                                   color: iReacted
-                                      ? AppColors.accent
-                                      .withValues(alpha: 0.2)
+                                      ? AppColors.accentSoft
                                       : AppColors.surface,
                                   borderRadius:
-                                  BorderRadius.circular(12),
+                                  BorderRadius.circular(999),
                                   border: Border.all(
                                     color: iReacted
                                         ? AppColors.accent
@@ -915,8 +903,8 @@ class _ChatScreenState extends State<ChatScreen> {
     );
   }
 
-  // @mention highlight
-  Widget _buildMessageText(String text) {
+  // @mention highlight — text color depends on bubble (ink vs white)
+  Widget _buildMessageText(String text, {required bool isMe}) {
     final spans = <TextSpan>[];
     final parts = text.split(RegExp(r'(@\w+)'));
     for (final part in parts) {
@@ -924,7 +912,7 @@ class _ChatScreenState extends State<ChatScreen> {
         spans.add(TextSpan(
           text: part,
           style: TextStyle(
-            color: AppColors.accent,
+            color: isMe ? AppColors.accentLight : AppColors.accent,
             fontWeight: FontWeight.w600,
             fontSize: 14,
           ),
@@ -932,8 +920,9 @@ class _ChatScreenState extends State<ChatScreen> {
       } else {
         spans.add(TextSpan(
           text: part,
-          style:
-          const TextStyle(color: Colors.white, fontSize: 14),
+          style: TextStyle(
+              color: isMe ? Colors.white : AppColors.textPrimary,
+              fontSize: 14),
         ));
       }
     }

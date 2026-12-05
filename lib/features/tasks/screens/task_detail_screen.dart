@@ -2,8 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flowva/core/constants/app_colors.dart';
+import 'package:flowva/core/theme/app_text_styles.dart';
 import 'package:flowva/features/tasks/controllers/task_controller.dart';
 import 'package:flowva/features/tasks/widgets/priority_badge.dart';
+import 'package:flowva/data/repositories/task_repository.dart';
+import 'package:flowva/data/models/subtask_model.dart';
+import 'package:flowva/features/tasks/widgets/subtask_tile.dart';
 
 class TaskDetailScreen extends StatefulWidget {
   final String? taskId;
@@ -26,6 +30,13 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
   String? _error;
 
   final List<String> _statuses = ['todo', 'in_progress', 'done'];
+  final TextEditingController _subtaskController = TextEditingController();
+
+  @override
+  void dispose() {
+    _subtaskController.dispose();
+    super.dispose();
+  }
 
   // ─────────────────────────────────────────────
   // Lifecycle
@@ -233,6 +244,12 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
             _buildAssigneeCard(),
             const SizedBox(height: 20),
             _buildCreatedBy(),
+            if (widget.groupId != null && widget.taskId != null) ...[
+              const SizedBox(height: 20),
+              const Divider(color: AppColors.border),
+              const SizedBox(height: 20),
+              _buildSubtasks(),
+            ],
           ],
         ),
       ),
@@ -250,6 +267,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(30),
         border: Border.all(color: AppColors.border),
+        boxShadow: AppColors.softShadow,
       ),
       child: Row(
         children: _statuses.map((status) {
@@ -258,10 +276,11 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
             child: GestureDetector(
               onTap: () => _updateStatus(status),
               child: AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
+                duration: const Duration(milliseconds: 250),
+                curve: Curves.easeOut,
                 padding: const EdgeInsets.symmetric(vertical: 10),
                 decoration: BoxDecoration(
-                  color: isSelected ? AppColors.accent : Colors.transparent,
+                  color: isSelected ? AppColors.ink : Colors.transparent,
                   borderRadius: BorderRadius.circular(26),
                 ),
                 child: Text(
@@ -297,12 +316,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
         const SizedBox(height: 6),
         Text(
           _task!['title']?.toString() ?? 'Untitled',
-          style: const TextStyle(
-            color: AppColors.textPrimary,
-            fontSize: 20,
-            fontWeight: FontWeight.w700,
-            fontFamily: 'Inter',
-          ),
+          style: AppTextStyles.headline.copyWith(fontSize: 22),
         ),
       ],
     );
@@ -369,8 +383,9 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: AppColors.surface,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(24),
             border: Border.all(color: AppColors.border),
+            boxShadow: AppColors.softShadow,
           ),
           child: Text(
             _task!['description']?.toString() ?? 'No description provided',
@@ -392,8 +407,9 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(24),
         border: Border.all(color: AppColors.border),
+        boxShadow: AppColors.softShadow,
       ),
       child: Row(
         children: [
@@ -401,14 +417,14 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
             width: 44,
             height: 44,
             decoration: const BoxDecoration(
-              color: AppColors.accent,
+              color: AppColors.accentSoft,
               shape: BoxShape.circle,
             ),
             child: Center(
               child: Text(
                 initial,
                 style: const TextStyle(
-                    color: Colors.white,
+                    color: Color(0xFFB25F0E),
                     fontWeight: FontWeight.bold,
                     fontSize: 18),
               ),
@@ -459,5 +475,102 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
         ),
       ],
     );
+  }
+
+  // ─────────────────────────────────────────────
+  // Subtasks — TaskRepository stream (groups/{g}/tasks/{t}/subtasks)
+  // ─────────────────────────────────────────────
+
+  Widget _buildSubtasks() {
+    final groupId = widget.groupId!;
+    final taskId = widget.taskId!;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text('Subtasks',
+            style: TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 12,
+                fontWeight: FontWeight.w600)),
+        const SizedBox(height: 8),
+        StreamBuilder<List<SubtaskModel>>(
+          stream: TaskRepository.instance.getSubtasks(groupId, taskId),
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return const Padding(
+                padding: EdgeInsets.symmetric(vertical: 12),
+                child: Center(
+                    child: CircularProgressIndicator(
+                        color: AppColors.accent, strokeWidth: 2)),
+              );
+            }
+            final subtasks = snapshot.data ?? [];
+            if (subtasks.isEmpty) {
+              return const Text('No subtasks yet',
+                  style:
+                      TextStyle(color: AppColors.textMuted, fontSize: 13));
+            }
+            return Column(
+              children: subtasks
+                  .map((s) => SubtaskTile(
+                        subtask: s,
+                        onToggle: (v) => TaskRepository.instance
+                            .toggleSubtask(groupId, taskId, s.id, v ?? false),
+                        onDelete: () => TaskRepository.instance
+                            .deleteSubtask(groupId, taskId, s.id),
+                      ))
+                  .toList(),
+            );
+          },
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            Expanded(
+              child: TextField(
+                controller: _subtaskController,
+                style: const TextStyle(
+                    color: AppColors.textPrimary, fontSize: 14),
+                decoration: InputDecoration(
+                  hintText: 'Add a subtask…',
+                  hintStyle: const TextStyle(
+                      color: AppColors.textMuted, fontSize: 14),
+                  filled: true,
+                  fillColor: AppColors.surface,
+                  contentPadding:
+                      const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(18),
+                    borderSide: const BorderSide(color: AppColors.border),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(18),
+                    borderSide: const BorderSide(color: AppColors.border),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(18),
+                    borderSide: const BorderSide(color: AppColors.accent),
+                  ),
+                ),
+                onSubmitted: (_) => _addSubtask(),
+              ),
+            ),
+            const SizedBox(width: 8),
+            IconButton(
+              onPressed: _addSubtask,
+              icon: const Icon(Icons.add_circle, color: AppColors.accent),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Future<void> _addSubtask() async {
+    final title = _subtaskController.text.trim();
+    if (title.isEmpty) return;
+    _subtaskController.clear();
+    await TaskRepository.instance
+        .addSubtask(widget.groupId!, widget.taskId!, title);
   }
 }

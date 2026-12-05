@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:provider/provider.dart';
 import '../controllers/dashboard_controller.dart';
 import '../widgets/workload_chart.dart';
 import '../widgets/deadline_calendar.dart';
 import '../../../shared/components/empty_state.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/theme/app_text_styles.dart';
 
 class DashboardScreen extends StatefulWidget {
   final String groupId;
@@ -48,24 +50,34 @@ class _DashboardScreenState extends State<DashboardScreen> {
               onRefresh: () =>
                   ctrl.loadDashboard(widget.groupId),
               child: ListView(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(20),
                 children: [
                   // Summary cards
-                  _buildSummaryCards(ctrl),
+                  _buildSummaryCards(ctrl)
+                      .animate()
+                      .fadeIn(duration: 400.ms)
+                      .slideY(begin: 0.08, end: 0, curve: Curves.easeOut),
                   const SizedBox(height: 24),
 
                   // Streak
                   if (ctrl.streak > 0) ...[
-                    _buildStreakCard(ctrl.streak),
+                    _buildStreakCard(ctrl.streak)
+                        .animate(delay: 60.ms)
+                        .fadeIn(duration: 400.ms)
+                        .slideY(begin: 0.08, end: 0, curve: Curves.easeOut),
                     const SizedBox(height: 24),
                   ],
 
                   // Workload chart
                   _buildSection(
                     title: 'Member workload',
+                    card: true,
                     child: WorkloadChart(
                         data: ctrl.memberWorkload),
-                  ),
+                  )
+                      .animate(delay: 120.ms)
+                      .fadeIn(duration: 400.ms)
+                      .slideY(begin: 0.08, end: 0, curve: Curves.easeOut),
                   const SizedBox(height: 24),
 
                   // Deadline calendar
@@ -73,7 +85,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     title: 'Upcoming deadlines',
                     child: DeadlineCalendar(
                         deadlines: ctrl.upcomingDeadlines),
-                  ),
+                  )
+                      .animate(delay: 180.ms)
+                      .fadeIn(duration: 400.ms)
+                      .slideY(begin: 0.08, end: 0, curve: Curves.easeOut),
                   const SizedBox(height: 24),
 
                   // Upcoming tasks list
@@ -88,7 +103,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           _buildTaskRow(t))
                           .toList(),
                     ),
-                  ),
+                  )
+                      .animate(delay: 240.ms)
+                      .fadeIn(duration: 400.ms)
+                      .slideY(begin: 0.08, end: 0, curve: Curves.easeOut),
                   const SizedBox(height: 32),
                 ],
               ),
@@ -103,13 +121,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return AppBar(
       backgroundColor: AppColors.background,
       elevation: 0,
-      title: const Text(
+      title: Text(
         'Dashboard',
-        style: TextStyle(
-          color: AppColors.textPrimary,
-          fontSize: 16,
-          fontWeight: FontWeight.w600,
-        ),
+        style: AppTextStyles.headline.copyWith(fontSize: 22),
       ),
       iconTheme: const IconThemeData(color: AppColors.textPrimary),
       actions: [
@@ -167,32 +181,40 @@ class _DashboardScreenState extends State<DashboardScreen> {
         curve: Curves.easeOut,
         builder: (_, val, _) => Container(
           padding: const EdgeInsets.symmetric(
-              horizontal: 10, vertical: 12),
+              horizontal: 8, vertical: 14),
           decoration: BoxDecoration(
             color: AppColors.surface,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(24),
             border: Border.all(color: AppColors.border),
+            boxShadow: AppColors.softShadow,
           ),
           child: Column(
             children: [
-              Icon(icon, color: color, size: 20),
-              const SizedBox(height: 6),
+              Container(
+                width: 30,
+                height: 30,
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: 0.12),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(icon, color: color, size: 17),
+              ),
+              const SizedBox(height: 8),
               Text(
                 '${val.toInt()}',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                  color: color,
-                ),
+                style: AppTextStyles.statNumber.copyWith(fontSize: 24),
               ),
               const SizedBox(height: 2),
               Text(
-                label,
-                style: const TextStyle(
-                  fontSize: 10,
+                label.toUpperCase(),
+                style: AppTextStyles.label.copyWith(
+                  fontSize: 8.5,
+                  letterSpacing: 0.6,
                   color: AppColors.textMuted,
                 ),
                 textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
             ],
           ),
@@ -204,18 +226,25 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Widget _buildStreakCard(int streak) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: AppColors.warning.withValues(alpha: 0.4),
-        ),
+        gradient: AppColors.accentGradient,
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: AppColors.softShadow,
       ),
       child: Row(
         children: [
-          const Text('🔥', style: TextStyle(fontSize: 32)),
-          const SizedBox(width: 12),
+          Container(
+            width: 46,
+            height: 46,
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.25),
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(Icons.bolt_rounded,
+                color: Colors.white, size: 28),
+          ),
+          const SizedBox(width: 14),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -224,14 +253,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
+                  color: Colors.white,
                 ),
               ),
               const Text(
                 'Keep completing tasks to maintain it',
                 style: TextStyle(
                   fontSize: 12,
-                  color: AppColors.textSecondary,
+                  color: Colors.white70,
                 ),
               ),
             ],
@@ -242,20 +271,29 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Widget _buildSection(
-      {required String title, required Widget child}) {
+      {required String title, required Widget child, bool card = false}) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           title,
-          style: const TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-            color: AppColors.textPrimary,
-          ),
+          style: AppTextStyles.headlineSmall,
         ),
         const SizedBox(height: 12),
-        child,
+        if (card)
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(color: AppColors.border),
+              boxShadow: AppColors.softShadow,
+            ),
+            child: child,
+          )
+        else
+          child,
       ],
     );
   }
@@ -274,13 +312,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
     }
 
     return Container(
-      margin: const EdgeInsets.only(bottom: 8),
+      margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.symmetric(
-          horizontal: 14, vertical: 12),
+          horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(color: AppColors.border),
+        boxShadow: AppColors.softShadow,
       ),
       child: Row(
         children: [
@@ -318,14 +357,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   Widget _buildShimmer() {
     return ListView.builder(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(20),
       itemCount: 5,
       itemBuilder: (_, _) => Container(
         margin: const EdgeInsets.only(bottom: 12),
         height: 80,
         decoration: BoxDecoration(
           color: AppColors.surface,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(24),
         ),
       ),
     );

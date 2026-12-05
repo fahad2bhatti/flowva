@@ -50,19 +50,11 @@ class _AuthButtonState extends State<AuthButton> with SingleTickerProviderStateM
         scale: _scaleAnimation,
         child: Container(
           width: double.infinity,
-          height: 52,
+          height: 54,
           decoration: BoxDecoration(
-            color: widget.isLoading ? AppColors.accent.withValues(alpha: 0.7) : AppColors.accent,
-            borderRadius: BorderRadius.circular(12),
-            boxShadow: widget.isLoading
-                ? []
-                : [
-              BoxShadow(
-                color: AppColors.accent.withValues(alpha: 0.25),
-                blurRadius: 12,
-                offset: const Offset(0, 4),
-              ),
-            ],
+            color: widget.isLoading ? AppColors.ink.withValues(alpha: 0.7) : AppColors.ink,
+            borderRadius: BorderRadius.circular(999),
+            boxShadow: widget.isLoading ? [] : AppColors.softShadow,
           ),
           alignment: Alignment.center,
           child: widget.isLoading

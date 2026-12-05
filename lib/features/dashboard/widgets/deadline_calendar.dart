@@ -40,37 +40,46 @@ class DeadlineCalendar extends StatelessWidget {
               margin: const EdgeInsets.only(right: 8),
               decoration: BoxDecoration(
                 color: isToday
-                    ? AppColors.accent
+                    ? AppColors.accentSoft
                     : AppColors.surface,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(22),
                 border: Border.all(
                   color: isOverdue
                       ? AppColors.error.withValues(alpha: 0.5)
                       : AppColors.border,
                   width: 1,
                 ),
+                boxShadow: AppColors.softShadow,
               ),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
                     _dayName(day.weekday),
-                    style: TextStyle(
+                    style: const TextStyle(
                       fontSize: 10,
-                      color: isToday
-                          ? Colors.white70
-                          : AppColors.textMuted,
+                      color: AppColors.textMuted,
                     ),
                   ),
                   const SizedBox(height: 4),
-                  Text(
-                    '${day.day}',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                      color: isToday
-                          ? Colors.white
-                          : AppColors.textPrimary,
+                  Container(
+                    width: 30,
+                    height: 30,
+                    decoration: BoxDecoration(
+                      color: isToday ? AppColors.ink : Colors.transparent,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Center(
+                      child: Text(
+                        '${day.day}',
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          color: isToday
+                              ? Colors.white
+                              : AppColors.textPrimary,
+                        ),
+                      ),
                     ),
                   ),
                   if (taskCount > 0) ...[
@@ -80,23 +89,18 @@ class DeadlineCalendar extends StatelessWidget {
                           horizontal: 6, vertical: 2),
                       decoration: BoxDecoration(
                         color: isOverdue
-                            ? AppColors.error
-                            : isToday
-                            ? Colors.white.withValues(alpha: 0.3)
-                            : AppColors.accent
-                            .withValues(alpha: 0.2),
-                        borderRadius: BorderRadius.circular(8),
+                            ? AppColors.error.withValues(alpha: 0.12)
+                            : AppColors.accentSoft,
+                        borderRadius: BorderRadius.circular(999),
                       ),
                       child: Text(
                         '$taskCount',
                         style: TextStyle(
                           fontSize: 10,
                           fontWeight: FontWeight.w600,
-                          color: isToday
-                              ? Colors.white
-                              : isOverdue
-                              ? Colors.white
-                              : AppColors.accent,
+                          color: isOverdue
+                              ? AppColors.error
+                              : const Color(0xFFB25F0E),
                         ),
                       ),
                     ),
@@ -121,7 +125,7 @@ class DeadlineCalendar extends StatelessWidget {
       context: context,
       backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
       builder: (_) => Padding(
         padding: const EdgeInsets.all(20),

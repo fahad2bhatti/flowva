@@ -41,7 +41,7 @@ class FlowvaButton extends StatelessWidget {
     ButtonVariant.secondary => Colors.transparent,
     ButtonVariant.danger    => AppColors.error,
     ButtonVariant.ghost     => Colors.transparent,
-    ButtonVariant.ai        => const Color(0xFF8B5CF6),
+    ButtonVariant.ai        => AppColors.accentLight,
   };
 
   Color get _textColor => switch (variant) {

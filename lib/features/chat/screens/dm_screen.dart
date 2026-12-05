@@ -134,10 +134,9 @@ class _DMScreenState extends State<DMScreen> {
           // Avatar
           Container(
             width: 36, height: 36,
-            decoration: BoxDecoration(
+            decoration: const BoxDecoration(
               shape: BoxShape.circle,
-              color: AppColors.accent.withValues(alpha: 0.15),
-              border: Border.all(color: AppColors.accent.withValues(alpha: 0.3)),
+              color: AppColors.accentSoft,
             ),
             alignment: Alignment.center,
             child: widget.otherUserPhoto.isNotEmpty
@@ -248,10 +247,9 @@ class _DMScreenState extends State<DMScreen> {
         children: [
           Container(
             width: 80, height: 80,
-            decoration: BoxDecoration(
+            decoration: const BoxDecoration(
               shape: BoxShape.circle,
-              color: AppColors.accent.withValues(alpha: 0.1),
-              border: Border.all(color: AppColors.accent.withValues(alpha: 0.2)),
+              color: AppColors.accentSoft,
             ),
             alignment: Alignment.center,
             child: Text(initial,
@@ -309,21 +307,22 @@ class _DMScreenState extends State<DMScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 decoration: BoxDecoration(
                   color: isMe
-                      ? AppColors.accent
+                      ? AppColors.ink
                       : AppColors.surface,
                   borderRadius: BorderRadius.only(
-                    topLeft    : const Radius.circular(16),
-                    topRight   : const Radius.circular(16),
+                    topLeft    : const Radius.circular(22),
+                    topRight   : const Radius.circular(22),
                     bottomLeft : isMe
-                        ? const Radius.circular(16)
+                        ? const Radius.circular(22)
                         : const Radius.circular(4),
                     bottomRight: isMe
                         ? const Radius.circular(4)
-                        : const Radius.circular(16),
+                        : const Radius.circular(22),
                   ),
                   border: isMe
                       ? null
                       : Border.all(color: AppColors.border),
+                  boxShadow: AppColors.softShadow,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -480,9 +479,8 @@ class _DMScreenState extends State<DMScreen> {
   Widget _buildInputBar() {
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        border: Border(top: BorderSide(color: AppColors.border)),
+      decoration: const BoxDecoration(
+        color: AppColors.background,
       ),
       child: SafeArea(
         top: false,
@@ -493,9 +491,9 @@ class _DMScreenState extends State<DMScreen> {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 decoration: BoxDecoration(
-                  color: AppColors.background,
-                  borderRadius: BorderRadius.circular(24),
-                  border: Border.all(color: AppColors.border),
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(999),
+                  boxShadow: AppColors.softShadow,
                 ),
                 child: TextField(
                   controller  : _msgController,
@@ -527,8 +525,8 @@ class _DMScreenState extends State<DMScreen> {
                 width: 44, height: 44,
                 decoration: BoxDecoration(
                   color: _isSending
-                      ? AppColors.accent.withValues(alpha: 0.5)
-                      : AppColors.accent,
+                      ? AppColors.ink.withValues(alpha: 0.5)
+                      : AppColors.ink,
                   shape: BoxShape.circle,
                 ),
                 child: _isSending
@@ -556,7 +554,7 @@ class _DMScreenState extends State<DMScreen> {
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
         decoration: const BoxDecoration(
           color: AppColors.card,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -612,7 +610,7 @@ class _DMScreenState extends State<DMScreen> {
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
         decoration: const BoxDecoration(
           color: AppColors.card,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,

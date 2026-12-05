@@ -56,20 +56,24 @@ class MemberProgressBar extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 4),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(4),
-                  child: LinearProgressIndicator(
-                    value: percent,
-                    backgroundColor:
-                    AppColors.border.withValues(alpha: 0.5),
-                    valueColor: AlwaysStoppedAnimation<Color>(
-                      percent >= 0.8
-                          ? AppColors.success
-                          : percent >= 0.5
-                          ? AppColors.accent
-                          : AppColors.warning,
+                Container(
+                  height: 8,
+                  decoration: BoxDecoration(
+                    color: AppColors.cardAlt,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: FractionallySizedBox(
+                      widthFactor: percent.clamp(0.0, 1.0),
+                      child: Container(
+                        height: 8,
+                        decoration: BoxDecoration(
+                          gradient: AppColors.accentGradient,
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                      ),
                     ),
-                    minHeight: 6,
                   ),
                 ),
               ],

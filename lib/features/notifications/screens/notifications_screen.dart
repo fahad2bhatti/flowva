@@ -4,6 +4,7 @@ import '../../../data/repositories/notification_repository.dart';
 import '../widgets/notification_tile.dart';
 import '../../../shared/components/empty_state.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/theme/app_text_styles.dart';
 
 class NotificationsScreen extends StatefulWidget {
   const NotificationsScreen({super.key});
@@ -38,14 +39,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     return AppBar(
       backgroundColor: AppColors.background,
       elevation: 0,
-      title: const Text(
-        'Notifications',
-        style: TextStyle(
-          color: AppColors.textPrimary,
-          fontSize: 16,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
+      title: const Text('Notifications', style: AppTextStyles.headlineSmall),
       iconTheme: const IconThemeData(color: AppColors.textPrimary),
       actions: [
         TextButton(
@@ -85,12 +79,12 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                   horizontal: 14, vertical: 4),
               decoration: BoxDecoration(
                 color: isSelected
-                    ? AppColors.accent
+                    ? AppColors.ink
                     : AppColors.surface,
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(999),
                 border: Border.all(
                   color: isSelected
-                      ? AppColors.accent
+                      ? AppColors.ink
                       : AppColors.border,
                 ),
               ),
@@ -190,13 +184,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     return Padding(
       padding: const EdgeInsets.fromLTRB(0, 12, 0, 8),
       child: Text(
-        label,
-        style: const TextStyle(
-          fontSize: 12,
-          fontWeight: FontWeight.w600,
-          color: AppColors.textMuted,
-          letterSpacing: 0.5,
-        ),
+        label.toUpperCase(),
+        style: AppTextStyles.label,
       ),
     );
   }
@@ -265,11 +254,12 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           horizontal: 16, vertical: 8),
       itemCount: 6,
       itemBuilder: (_, _) => Container(
-        margin: const EdgeInsets.only(bottom: 8),
+        margin: const EdgeInsets.only(bottom: 10),
         height: 72,
         decoration: BoxDecoration(
           color: AppColors.surface,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(24),
+          boxShadow: AppColors.softShadow,
         ),
       ),
     );

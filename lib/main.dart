@@ -11,10 +11,14 @@ final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await dotenv.load(fileName: '.env');
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  // .env missing ho to app crash na ho — Gemini features us case mein
+  // GeminiService ke andar graceful error dengi, baqi app chalegi.
+  try {
+    await dotenv.load(fileName: '.env');
+  } catch (_) {
+    // .env not found / not bundled — continue without it.
+  }
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
   FirebaseService.enableOfflinePersistence();
 

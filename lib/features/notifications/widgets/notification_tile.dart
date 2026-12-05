@@ -25,8 +25,8 @@ class NotificationTile extends StatelessWidget {
 
   Color get _typeColor => switch (notification.type) {
     NotificationType.newMessage    => AppColors.accent,
-    NotificationType.taskAssigned  => const Color(0xFFFFB347),
-    NotificationType.mention       => const Color(0xFF8B5CF6),
+    NotificationType.taskAssigned  => AppColors.warning,
+    NotificationType.mention       => AppColors.accentLight,
     NotificationType.groupInvite   => AppColors.success,
     NotificationType.taskCompleted => AppColors.success,
   };
@@ -49,20 +49,13 @@ class NotificationTile extends StatelessWidget {
       child: GestureDetector(
         onTap: onTap,
         child: Container(
-          margin: const EdgeInsets.only(bottom: 8),
+          margin: const EdgeInsets.only(bottom: 10),
           decoration: BoxDecoration(
             color: notification.isRead
                 ? AppColors.surface
-                : AppColors.surface,
-            borderRadius: BorderRadius.circular(12),
-            border: Border(
-              left: BorderSide(
-                color: notification.isRead
-                    ? Colors.transparent
-                    : _typeColor,
-                width: 3,
-              ),
-            ),
+                : AppColors.cardAlt,
+            borderRadius: BorderRadius.circular(24),
+            boxShadow: AppColors.softShadow,
           ),
           child: Padding(
             padding: const EdgeInsets.symmetric(
@@ -85,7 +78,7 @@ class NotificationTile extends StatelessWidget {
                         width: 18,
                         height: 18,
                         decoration: BoxDecoration(
-                          color: _typeColor,
+                          color: AppColors.accentSoft,
                           shape: BoxShape.circle,
                           border: Border.all(
                             color: AppColors.background,
@@ -95,7 +88,7 @@ class NotificationTile extends StatelessWidget {
                         child: Icon(
                           _typeIcon,
                           size: 10,
-                          color: Colors.white,
+                          color: _typeColor,
                         ),
                       ),
                     ),
@@ -164,8 +157,8 @@ class NotificationTile extends StatelessWidget {
                   Container(
                     width: 8,
                     height: 8,
-                    decoration: BoxDecoration(
-                      color: _typeColor,
+                    decoration: const BoxDecoration(
+                      color: AppColors.accent,
                       shape: BoxShape.circle,
                     ),
                   ),

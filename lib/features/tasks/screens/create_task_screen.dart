@@ -72,10 +72,11 @@ class _CreateTaskScreenState extends State<CreateTaskScreen> {
       lastDate: DateTime.now().add(const Duration(days: 365)),
       builder: (context, child) {
         return Theme(
-          data: ThemeData.dark().copyWith(
-            colorScheme: const ColorScheme.dark(
+          data: ThemeData.light().copyWith(
+            colorScheme: const ColorScheme.light(
               primary: AppColors.accent,
               surface: AppColors.card,
+              onSurface: AppColors.textPrimary,
             ),
           ),
           child: child!,
@@ -151,14 +152,26 @@ class _CreateTaskScreenState extends State<CreateTaskScreen> {
           onPressed: () => Navigator.pop(context),
         ),
         actions: [
-          TextButton(
-            onPressed: _isLoading ? null : _createTask,
-            child: const Text(
-              'Create',
-              style: TextStyle(
-                color: AppColors.accent,
-                fontWeight: FontWeight.w600,
-                fontSize: 16,
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: TextButton(
+              onPressed: _isLoading ? null : _createTask,
+              style: TextButton.styleFrom(
+                backgroundColor: AppColors.ink,
+                foregroundColor: Colors.white,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(999),
+                ),
+              ),
+              child: const Text(
+                'Create',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 14,
+                ),
               ),
             ),
           ),
@@ -179,7 +192,7 @@ class _CreateTaskScreenState extends State<CreateTaskScreen> {
                 margin: const EdgeInsets.only(bottom: 20),
                 decoration: BoxDecoration(
                   color: AppColors.error.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(18),
                   border: Border.all(color: AppColors.error.withValues(alpha: 0.3)),
                 ),
                 child: Row(
@@ -203,7 +216,7 @@ class _CreateTaskScreenState extends State<CreateTaskScreen> {
             Container(
               decoration: BoxDecoration(
                 color: AppColors.surface,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(18),
                 border: Border.all(color: AppColors.border),
               ),
               child: TextField(
@@ -231,7 +244,7 @@ class _CreateTaskScreenState extends State<CreateTaskScreen> {
             Container(
               decoration: BoxDecoration(
                 color: AppColors.surface,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(18),
                 border: Border.all(color: AppColors.border),
               ),
               child: _members.isEmpty
@@ -267,14 +280,14 @@ class _CreateTaskScreenState extends State<CreateTaskScreen> {
                             Container(
                               width: 32,
                               height: 32,
-                              decoration: BoxDecoration(
-                                color: AppColors.accent,
+                              decoration: const BoxDecoration(
+                                color: AppColors.accentSoft,
                                 shape: BoxShape.circle,
                               ),
                               child: Center(
                                 child: Text(
                                   member.name.isNotEmpty ? member.name[0].toUpperCase() : '?',
-                                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                                  style: const TextStyle(color: Color(0xFFB25F0E), fontWeight: FontWeight.bold),
                                 ),
                               ),
                             ),
@@ -306,7 +319,7 @@ class _CreateTaskScreenState extends State<CreateTaskScreen> {
             Container(
               decoration: BoxDecoration(
                 color: AppColors.surface,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(18),
                 border: Border.all(color: AppColors.border),
               ),
               child: TextField(
@@ -323,88 +336,82 @@ class _CreateTaskScreenState extends State<CreateTaskScreen> {
             ),
             const SizedBox(height: 20),
 
+            const Text(
+              'Priority',
+              style: TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 8),
             Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Priority',
-                        style: TextStyle(
-                          color: AppColors.textSecondary,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
+              children: _priorities.map((p) {
+                final isSelected = _selectedPriority == p;
+                return Expanded(
+                  child: Padding(
+                    padding: EdgeInsets.only(
+                        right: p == _priorities.last ? 0 : 8),
+                    child: GestureDetector(
+                      onTap: () => setState(() => _selectedPriority = p),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(vertical: 8),
                         decoration: BoxDecoration(
-                          color: AppColors.surface,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: AppColors.border),
-                        ),
-                        child: DropdownButtonHideUnderline(
-                          child: DropdownButton<String>(
-                            isExpanded: true,
-                            value: _selectedPriority,
-                            items: _priorities.map((p) {
-                              return DropdownMenuItem(
-                                value: p,
-                                child: PriorityBadge(priority: p, size: 'small'),
-                              );
-                            }).toList(),
-                            onChanged: (value) => setState(() => _selectedPriority = value!),
+                          color: isSelected
+                              ? AppColors.accentSoft
+                              : AppColors.surface,
+                          borderRadius: BorderRadius.circular(999),
+                          border: Border.all(
+                            color: isSelected
+                                ? AppColors.accent
+                                : AppColors.border,
+                            width: isSelected ? 1.4 : 1,
                           ),
                         ),
+                        child: Center(
+                          child: PriorityBadge(priority: p, size: 'small'),
+                        ),
                       ),
-                    ],
+                    ),
                   ),
+                );
+              }).toList(),
+            ),
+            const SizedBox(height: 20),
+
+            const Text(
+              'Due Date',
+              style: TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 8),
+            GestureDetector(
+              onTap: _selectDueDate,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                decoration: BoxDecoration(
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: AppColors.border),
                 ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Due Date',
-                        style: TextStyle(
-                          color: AppColors.textSecondary,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                        ),
+                child: Row(
+                  children: [
+                    const Icon(Icons.calendar_today, size: 18, color: AppColors.textSecondary),
+                    const SizedBox(width: 12),
+                    Text(
+                      _selectedDueDate != null
+                          ? '${_selectedDueDate!.day}/${_selectedDueDate!.month}/${_selectedDueDate!.year}'
+                          : 'Select date',
+                      style: TextStyle(
+                        color: _selectedDueDate != null ? AppColors.textPrimary : AppColors.textMuted,
                       ),
-                      const SizedBox(height: 8),
-                      GestureDetector(
-                        onTap: _selectDueDate,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                          decoration: BoxDecoration(
-                            color: AppColors.surface,
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: AppColors.border),
-                          ),
-                          child: Row(
-                            children: [
-                              const Icon(Icons.calendar_today, size: 18, color: AppColors.textSecondary),
-                              const SizedBox(width: 12),
-                              Text(
-                                _selectedDueDate != null
-                                    ? '${_selectedDueDate!.day}/${_selectedDueDate!.month}/${_selectedDueDate!.year}'
-                                    : 'Select date',
-                                style: TextStyle(
-                                  color: _selectedDueDate != null ? AppColors.textPrimary : AppColors.textMuted,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ],
         ),

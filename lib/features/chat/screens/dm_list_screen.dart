@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:flutter_animate/flutter_animate.dart';
+
 import '../../../core/constants/app_colors.dart';
+import '../../../core/theme/app_text_styles.dart';
 import '../../../data/models/dm_model.dart';
 import '../../../data/repositories/dm_repository.dart';
 
@@ -18,7 +21,7 @@ class DmListScreen extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: AppColors.background,
         elevation: 0,
-        title: const Text('Direct Messages', /* same style */),
+        title: const Text('Direct Messages', style: AppTextStyles.headlineSmall),
         actions: [
           // ✅ New DM — search screen pe jao
           IconButton(
@@ -80,7 +83,7 @@ class DmListScreen extends StatelessWidget {
                 lastMessageAt : dm.lastMessageAt.toDate(),
                 isMe          : isMe,
                 unreadCount   : unread,
-              );
+              ).animate().fadeIn(duration: 350.ms, delay: (i * 40).ms).slideY(begin: 0.08, end: 0, duration: 350.ms, curve: Curves.easeOut);
             },
           );
         },
@@ -101,9 +104,9 @@ class _EmptyState extends StatelessWidget {
         children: [
           Container(
             width: 80, height: 80,
-            decoration: BoxDecoration(
+            decoration: const BoxDecoration(
               shape: BoxShape.circle,
-              color: AppColors.accent.withValues(alpha: 0.1),
+              color: AppColors.accentSoft,
             ),
             child: const Icon(
               Icons.chat_bubble_outline_rounded,
@@ -174,15 +177,9 @@ class _ConversationTile extends StatelessWidget {
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           // ✅ Unread conversations slightly highlighted
-          color: hasUnread
-              ? AppColors.accent.withValues(alpha: 0.05)
-              : AppColors.surface,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: hasUnread
-                ? AppColors.accent.withValues(alpha: 0.2)
-                : AppColors.border,
-          ),
+          color: hasUnread ? AppColors.cardAlt : AppColors.surface,
+          borderRadius: BorderRadius.circular(24),
+          boxShadow: AppColors.softShadow,
         ),
         child: Row(
           children: [
@@ -191,7 +188,7 @@ class _ConversationTile extends StatelessWidget {
               children: [
                 CircleAvatar(
                   radius: 24,
-                  backgroundColor: AppColors.accent.withValues(alpha: 0.15),
+                  backgroundColor: AppColors.accentSoft,
                   backgroundImage: otherPhoto.isNotEmpty
                       ? NetworkImage(otherPhoto)
                       : null,
@@ -214,7 +211,7 @@ class _ConversationTile extends StatelessWidget {
                     child: Container(
                       width: 16, height: 16,
                       decoration: const BoxDecoration(
-                        color: AppColors.accent,
+                        gradient: AppColors.accentGradient,
                         shape: BoxShape.circle,
                       ),
                       alignment: Alignment.center,

@@ -69,8 +69,8 @@ class _SearchScreenState extends State<SearchScreen> {
           height: 42,
           decoration: BoxDecoration(
             color        : AppColors.surface,
-            borderRadius : BorderRadius.circular(12),
-            border       : Border.all(color: AppColors.border),
+            borderRadius : BorderRadius.circular(999),
+            boxShadow    : AppColors.softShadow,
           ),
           child: TextField(
             controller : _ctrl,
@@ -140,9 +140,9 @@ class _SearchScreenState extends State<SearchScreen> {
         children: [
           Container(
             width: 72, height: 72,
-            decoration: BoxDecoration(
+            decoration: const BoxDecoration(
               shape: BoxShape.circle,
-              color: AppColors.accent.withValues(alpha: 0.1),
+              color: AppColors.accentSoft,
             ),
             child: const Icon(Icons.person_search_rounded,
                 color: AppColors.accent, size: 32),
@@ -173,9 +173,9 @@ class _SearchScreenState extends State<SearchScreen> {
         children: [
           Container(
             width: 72, height: 72,
-            decoration: BoxDecoration(
+            decoration: const BoxDecoration(
               shape: BoxShape.circle,
-              color: AppColors.accent.withValues(alpha: 0.1),
+              color: AppColors.accentSoft,
             ),
             child: const Icon(Icons.search_off_rounded,
                 color: AppColors.accent, size: 32),
@@ -214,8 +214,8 @@ class _UserTile extends StatelessWidget {
       padding : const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color        : AppColors.surface,
-        borderRadius : BorderRadius.circular(14),
-        border       : Border.all(color: AppColors.border),
+        borderRadius : BorderRadius.circular(24),
+        boxShadow    : AppColors.softShadow,
       ),
       child: Row(
         children: [
@@ -224,9 +224,7 @@ class _UserTile extends StatelessWidget {
             width: 44, height: 44,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: AppColors.accent.withValues(alpha: 0.15),
-              border: Border.all(
-                  color: AppColors.accent.withValues(alpha: 0.3)),
+              color: AppColors.accentSoft,
               image: user.hasPhoto
                   ? DecorationImage(
                   image: NetworkImage(user.photoUrl),
@@ -318,8 +316,7 @@ class _ActionBtn extends StatelessWidget {
       width: 36, height: 36,
       decoration: BoxDecoration(
         color        : color.withValues(alpha: 0.1),
-        borderRadius : BorderRadius.circular(10),
-        border       : Border.all(color: color.withValues(alpha: 0.2)),
+        shape        : BoxShape.circle,
       ),
       child: Icon(icon, color: color, size: 16),
     ),

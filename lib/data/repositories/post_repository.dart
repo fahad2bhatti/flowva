@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import '../models/comment_model.dart';
 import '../models/post_model.dart';
 
 /// PostRepository — all post CRUD operations.
@@ -16,7 +17,7 @@ class PostRepository {
   PostRepository._internal();
 
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
-  final FirebaseAuth     _auth      = FirebaseAuth.instance;
+  final FirebaseAuth _auth = FirebaseAuth.instance;
 
   String get _uid => _auth.currentUser!.uid;
 
@@ -30,7 +31,7 @@ class PostRepository {
   Future<bool> createPost({
     required String groupId,
     required String content,
-    List<String> fileUrls = const [],   // ✅ was 'attachments'
+    List<String> fileUrls = const [], // ✅ was 'attachments'
     String authorRole = 'member',
   }) async {
     try {
@@ -44,15 +45,15 @@ class PostRepository {
       }
 
       await _postsRef(groupId).add({
-        'groupId'     : groupId,            // ✅ added — was missing
-        'authorId'    : _uid,
-        'authorName'  : user?.displayName ?? 'User',
-        'authorRole'  : role,               // ✅ added — was missing
-        'content'     : content,
-        'fileUrls'    : fileUrls,           // ✅ was 'attachments'
-        'reactions'   : <String, dynamic>{}, // ✅ was 'likes': []
+        'groupId': groupId, // ✅ added — was missing
+        'authorId': _uid,
+        'authorName': user?.displayName ?? 'User',
+        'authorRole': role, // ✅ added — was missing
+        'content': content,
+        'fileUrls': fileUrls, // ✅ was 'attachments'
+        'reactions': <String, dynamic>{}, // ✅ was 'likes': []
         'commentCount': 0,
-        'createdAt'   : FieldValue.serverTimestamp(),
+        'createdAt': FieldValue.serverTimestamp(),
       });
       return true;
     } catch (e) {
@@ -64,16 +65,19 @@ class PostRepository {
   // Get Posts Stream — paginated
   // ─────────────────────────────────────────────
 
-  Stream<List<PostModel>> getPosts(String groupId,
-      {DocumentSnapshot? lastDoc}) {
-    var query = _postsRef(groupId)
-        .orderBy('createdAt', descending: true)
-        .limit(20);
+  Stream<List<PostModel>> getPosts(
+    String groupId, {
+    DocumentSnapshot? lastDoc,
+  }) {
+    var query = _postsRef(
+      groupId,
+    ).orderBy('createdAt', descending: true).limit(20);
 
     if (lastDoc != null) query = query.startAfterDocument(lastDoc);
 
     return query.snapshots().map(
-            (snap) => snap.docs.map((doc) => PostModel.fromFirestore(doc)).toList());
+      (snap) => snap.docs.map((doc) => PostModel.fromFirestore(doc)).toList(),
+    );
   }
 
   // ─────────────────────────────────────────────
@@ -85,12 +89,12 @@ class PostRepository {
       final ref = _postsRef(groupId).doc(postId);
 
       await _firestore.runTransaction((txn) async {
-        final doc  = await txn.get(ref);
+        final doc = await txn.get(ref);
         if (!doc.exists) return;
 
         // ✅ FIX: reactions map — not likes array
-        final raw      = doc.data()?['reactions'] as Map<String, dynamic>? ?? {};
-        final likers   = List<String>.from(raw['like'] as List? ?? []);
+        final raw = doc.data()?['reactions'] as Map<String, dynamic>? ?? {};
+        final likers = List<String>.from(raw['like'] as List? ?? []);
         final hasLiked = likers.contains(_uid);
 
         txn.update(ref, {
@@ -110,17 +114,20 @@ class PostRepository {
   // ─────────────────────────────────────────────
 
   Future<bool> toggleReaction(
-      String groupId, String postId, String emoji) async {
+    String groupId,
+    String postId,
+    String emoji,
+  ) async {
     try {
       final ref = _postsRef(groupId).doc(postId);
 
       await _firestore.runTransaction((txn) async {
-        final doc    = await txn.get(ref);
+        final doc = await txn.get(ref);
         if (!doc.exists) return;
 
-        final raw    = doc.data()?['reactions'] as Map<String, dynamic>? ?? {};
-        final users  = List<String>.from(raw[emoji] as List? ?? []);
-        final hasIt  = users.contains(_uid);
+        final raw = doc.data()?['reactions'] as Map<String, dynamic>? ?? {};
+        final users = List<String>.from(raw[emoji] as List? ?? []);
+        final hasIt = users.contains(_uid);
 
         txn.update(ref, {
           'reactions.$emoji': hasIt
@@ -138,22 +145,20 @@ class PostRepository {
   // Add Comment
   // ─────────────────────────────────────────────
 
-  Future<bool> addComment(
-      String groupId, String postId, String comment) async {
+  Future<bool> addComment(String groupId, String postId, String comment) async {
     try {
-      final user  = _auth.currentUser;
+      final user = _auth.currentUser;
       final batch = _firestore.batch();
 
-      final commentRef = _postsRef(groupId)
-          .doc(postId)
-          .collection('comments')
-          .doc();
+      final commentRef = _postsRef(
+        groupId,
+      ).doc(postId).collection('comments').doc();
 
       batch.set(commentRef, {
-        'authorId'  : _uid,
+        'authorId': _uid,
         'authorName': user?.displayName ?? 'User',
-        'content'   : comment,
-        'createdAt' : FieldValue.serverTimestamp(),
+        'content': comment,
+        'createdAt': FieldValue.serverTimestamp(),
       });
 
       batch.update(_postsRef(groupId).doc(postId), {
@@ -165,6 +170,22 @@ class PostRepository {
     } catch (e) {
       return false;
     }
+  }
+
+  // ─────────────────────────────────────────────
+  // Get Comments Stream
+  // ─────────────────────────────────────────────
+
+  Stream<List<CommentModel>> getComments(String groupId, String postId) {
+    return _postsRef(groupId)
+        .doc(postId)
+        .collection('comments')
+        .orderBy('createdAt', descending: false)
+        .snapshots()
+        .map(
+          (snap) =>
+              snap.docs.map((doc) => CommentModel.fromFirestore(doc)).toList(),
+        );
   }
 
   // ─────────────────────────────────────────────

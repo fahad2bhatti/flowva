@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/theme/app_text_styles.dart';
 import '../../../shared/widgets/skeleton_widgets.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import '../../auth/controllers/auth_controller.dart';
 import '../controllers/group_controller.dart';
 import '../../../data/models/group_model.dart';
@@ -104,7 +106,7 @@ class _HomeScreenState extends State<HomeScreen>
     switch (_selectedIndex) {
       case 0: return _buildHomeTab();
       case 1: return _buildFeedTab();
-      case 2: return _buildComingSoon('Tasks', Icons.check_circle_outline_rounded);
+      case 2: return _buildFeedTab();
       case 3:
         return StreamBuilder<List<GroupModel>>(
           stream: GroupController.instance.getUserGroups(),
@@ -174,27 +176,24 @@ class _HomeScreenState extends State<HomeScreen>
                   children: [
                     Text(
                       _getGreeting().toUpperCase(),
-                      style: const TextStyle(
+                      style: AppTextStyles.label.copyWith(
                         color: AppColors.accent,
-                        fontSize: 10,
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: 1.8,
-                        fontFamily: 'Inter',
                       ),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       displayName,
-                      style: const TextStyle(
-                        color: AppColors.textPrimary,
-                        fontSize: 26,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: -0.5,
-                        fontFamily: 'Inter',
-                      ),
+                      style: AppTextStyles.display,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                    ),
+                    )
+                        .animate()
+                        .fadeIn(duration: const Duration(milliseconds: 450))
+                        .slideY(
+                          begin: 0.15,
+                          duration: const Duration(milliseconds: 450),
+                          curve: Curves.easeOut,
+                        ),
                   ],
                 ),
               ),
@@ -222,7 +221,7 @@ class _HomeScreenState extends State<HomeScreen>
                   height: 42,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: AppColors.accent,
+                    gradient: AppColors.accentGradient,
                     border: Border.all(
                       color: AppColors.accent.withValues(alpha: 0.4),
                       width: 2,
@@ -274,9 +273,10 @@ class _HomeScreenState extends State<HomeScreen>
                 final pendingCount = tasks.where((t) => t['status'] != 'done').length;
                 return Container(
                   decoration: BoxDecoration(
-                    color: const Color(0xFF0E0E1A),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: const Color(0xFF1A1A2E)),
+                    color: AppColors.card,
+                    borderRadius: BorderRadius.circular(24),
+                    border: Border.all(color: AppColors.border),
+                    boxShadow: AppColors.softShadow,
                   ),
                   child: Row(
                     children: [
@@ -294,7 +294,7 @@ class _HomeScreenState extends State<HomeScreen>
                       _StatCell(
                         value: '—',
                         label: 'UNREAD',
-                        valueColor: const Color(0xFF8B5CF6),
+                        valueColor: AppColors.accentLight,
                         isLast: true,
                       ),
                     ],
@@ -345,14 +345,8 @@ class _HomeScreenState extends State<HomeScreen>
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-              'QUICK ACTIONS',
-              style: TextStyle(
-                fontSize: 9,
-                fontWeight: FontWeight.w600,
-                color: AppColors.textMuted,
-                letterSpacing: 1.8,
-                fontFamily: 'Inter',
-              ),
+              'Quick Actions',
+              style: AppTextStyles.headlineSmall,
             ),
             const SizedBox(height: 10),
             Row(
@@ -387,14 +381,8 @@ class _HomeScreenState extends State<HomeScreen>
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             const Text(
-              'MY GROUPS',
-              style: TextStyle(
-                fontSize: 9,
-                fontWeight: FontWeight.w600,
-                color: AppColors.textMuted,
-                letterSpacing: 1.8,
-                fontFamily: 'Inter',
-              ),
+              'My Groups',
+              style: AppTextStyles.headlineSmall,
             ),
             StreamBuilder<List<GroupModel>>(
               stream: GroupController.instance.getUserGroups(),
@@ -457,9 +445,10 @@ class _HomeScreenState extends State<HomeScreen>
 
             return Container(
               decoration: BoxDecoration(
-                color: const Color(0xFF0E0E1A),
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: const Color(0xFF1A1A2E)),
+                color: AppColors.card,
+                borderRadius: BorderRadius.circular(28),
+                border: Border.all(color: AppColors.border),
+                boxShadow: AppColors.softShadow,
               ),
               child: Column(
                 children: List.generate(preview.length, (i) {
@@ -467,7 +456,14 @@ class _HomeScreenState extends State<HomeScreen>
                     group : preview[i],
                     isLast: i == preview.length - 1,
                     onTap : () => context.push('/group/${preview[i].id}', extra: preview[i]),
-                  );
+                  )
+                      .animate(delay: Duration(milliseconds: 70 * i))
+                      .fadeIn(duration: const Duration(milliseconds: 400))
+                      .slideY(
+                        begin: 0.08,
+                        duration: const Duration(milliseconds: 400),
+                        curve: Curves.easeOut,
+                      );
                 }),
               ),
             );
@@ -492,11 +488,18 @@ class _HomeScreenState extends State<HomeScreen>
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF0E0A1A),
-                  borderRadius: BorderRadius.circular(16),
+                  gradient: AppColors.accentGradient,
+                  borderRadius: BorderRadius.circular(28),
                   border: Border.all(
-                    color: const Color(0xFF8B5CF6).withValues(alpha: 0.2 + glow),
+                    color: Colors.white.withValues(alpha: 0.2 + glow),
                   ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.accent.withValues(alpha: 0.25 + glow),
+                      blurRadius: 18,
+                      offset: const Offset(0, 8),
+                    ),
+                  ],
                 ),
                 child: child,
               ),
@@ -508,36 +511,35 @@ class _HomeScreenState extends State<HomeScreen>
                 width: 38,
                 height: 38,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF12101E),
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: const Color(0xFF8B5CF6).withValues(alpha: 0.3)),
+                  color: Colors.white.withValues(alpha: 0.22),
+                  borderRadius: BorderRadius.circular(14),
                 ),
                 child: const Icon(
                   Icons.auto_awesome_outlined,
-                  color: Color(0xFF8B5CF6),
+                  color: Colors.white,
                   size: 18,
                 ),
               ),
               const SizedBox(width: 12),
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    const Text(
                       'Flowva AI',
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFFC4B0F8),
+                        color: Colors.white,
                         fontFamily: 'Inter',
                       ),
                     ),
-                    SizedBox(height: 2),
+                    const SizedBox(height: 2),
                     Text(
                       'Summarize tasks · Generate content · Ask anything',
                       style: TextStyle(
                         fontSize: 10,
-                        color: AppColors.textSecondary,
+                        color: Colors.white.withValues(alpha: 0.85),
                         fontFamily: 'Inter',
                       ),
                     ),
@@ -546,7 +548,7 @@ class _HomeScreenState extends State<HomeScreen>
               ),
               Icon(
                 Icons.chevron_right_rounded,
-                color: const Color(0xFF8B5CF6).withValues(alpha: 0.4),
+                color: Colors.white.withValues(alpha: 0.7),
                 size: 18,
               ),
             ],
@@ -568,13 +570,7 @@ class _HomeScreenState extends State<HomeScreen>
           padding: EdgeInsets.fromLTRB(20, 20, 20, 4),
           child: Text(
             'My Tasks',
-            style: TextStyle(
-              color: AppColors.textPrimary,
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
-              letterSpacing: -0.4,
-              fontFamily: 'Inter',
-            ),
+            style: AppTextStyles.headline,
           ),
         ),
         const Padding(
@@ -634,48 +630,6 @@ class _HomeScreenState extends State<HomeScreen>
   }
 
   // ─────────────────────────────────────────────
-  // Coming Soon
-  // ─────────────────────────────────────────────
-
-  Widget _buildComingSoon(String title, IconData icon) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 80,
-            height: 80,
-            decoration: BoxDecoration(
-              color: AppColors.accent.withValues(alpha: 0.1),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(icon, color: AppColors.accent, size: 36),
-          ),
-          const SizedBox(height: 16),
-          Text(
-            title,
-            style: const TextStyle(
-              color: AppColors.textPrimary,
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-              fontFamily: 'Inter',
-            ),
-          ),
-          const SizedBox(height: 8),
-          const Text(
-            'Coming Soon',
-            style: TextStyle(
-              color: AppColors.textSecondary,
-              fontSize: 14,
-              fontFamily: 'Inter',
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // ─────────────────────────────────────────────
   // Helpers
   // ─────────────────────────────────────────────
 
@@ -723,7 +677,7 @@ class _HomeScreenState extends State<HomeScreen>
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: AppColors.surface,
-        title: const Text('Confirm Logout', style: TextStyle(color: Colors.white, fontFamily: 'Inter')),
+        title: const Text('Confirm Logout', style: TextStyle(color: AppColors.textPrimary, fontFamily: 'Inter')),
         content: const Text('Are you sure you want to log out?', style: TextStyle(color: AppColors.textSecondary, fontFamily: 'Inter')),
         actions: [
           TextButton(
@@ -785,11 +739,12 @@ class _HomeScreenState extends State<HomeScreen>
           width: 56,
           height: 56,
           decoration: BoxDecoration(
-            color: AppColors.accent,
+            gradient: AppColors.accentGradient,
             shape: BoxShape.circle,
             boxShadow: [
+              ...AppColors.softShadow,
               BoxShadow(
-                color: AppColors.accent.withValues(alpha: 0.3),
+                color: AppColors.accent.withValues(alpha: 0.35),
                 blurRadius: 16,
                 offset: const Offset(0, 4),
               ),
@@ -802,7 +757,7 @@ class _HomeScreenState extends State<HomeScreen>
         ),
       )
           : null,
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
       bottomNavigationBar: BottomNavBar(
         selectedIndex: _selectedIndex,
         onItemSelected: (i) {
@@ -850,13 +805,11 @@ class _PremiumGroupRowState extends State<_PremiumGroupRow> {
         duration: const Duration(milliseconds: 120),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
         decoration: BoxDecoration(
-          color: _pressed
-              ? const Color(0xFF12121E).withValues(alpha: 0.8)
-              : Colors.transparent,
+          color: _pressed ? AppColors.cardAlt : Colors.transparent,
           border: widget.isLast
               ? null
               : const Border(
-            bottom: BorderSide(color: Color(0xFF1A1A2E)),
+            bottom: BorderSide(color: AppColors.border),
           ),
         ),
         child: Row(
@@ -866,16 +819,13 @@ class _PremiumGroupRowState extends State<_PremiumGroupRow> {
               width: 38,
               height: 38,
               decoration: BoxDecoration(
-                color: AppColors.accent.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(11),
-                border: Border.all(
-                  color: AppColors.accent.withValues(alpha: 0.2),
-                ),
+                color: AppColors.accentSoft,
+                borderRadius: BorderRadius.circular(14),
               ),
               alignment: Alignment.center,
               child: Text(
                 initial,
-                style: TextStyle(
+                style: const TextStyle(
                   color: AppColors.accent,
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
@@ -894,7 +844,7 @@ class _PremiumGroupRowState extends State<_PremiumGroupRow> {
                     style: const TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
-                      color: Color(0xFFD0D0E8),
+                      color: AppColors.textPrimary,
                       fontFamily: 'Inter',
                     ),
                   ),
@@ -952,20 +902,14 @@ class _StatCell extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 16),
         decoration: BoxDecoration(
           border: Border(
-            left : isFirst ? BorderSide.none : const BorderSide(color: Color(0xFF1A1A2E)),
+            left : isFirst ? BorderSide.none : const BorderSide(color: AppColors.border),
           ),
         ),
         child: Column(
           children: [
             Text(
               value,
-              style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.w700,
-                color: valueColor,
-                letterSpacing: -0.5,
-                fontFamily: 'Inter',
-              ),
+              style: AppTextStyles.statNumber.copyWith(color: valueColor),
             ),
             const SizedBox(height: 3),
             Text(
@@ -1019,29 +963,28 @@ class _QuickActionTileState extends State<_QuickActionTile> {
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 13),
           decoration: BoxDecoration(
-            color: _pressed ? const Color(0xFF141428) : const Color(0xFF0E0E1A),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: const Color(0xFF1A1A2E)),
-            gradient: _pressed
-                ? LinearGradient(
-                    colors: [
-                      const Color(0xFF141428),
-                      AppColors.accent.withValues(alpha: 0.05),
-                    ],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  )
-                : null,
+            color: _pressed ? AppColors.cardAlt : AppColors.card,
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: AppColors.border),
+            boxShadow: AppColors.softShadow,
           ),
           child: Column(
             children: [
-              Icon(widget.icon, color: AppColors.textSecondary, size: 20),
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: AppColors.accentSoft,
+                  borderRadius: BorderRadius.circular(13),
+                ),
+                child: Icon(widget.icon, color: AppColors.accent, size: 18),
+              ),
               const SizedBox(height: 6),
               Text(
                 widget.label,
                 style: const TextStyle(
                   fontSize: 9,
-                  color: AppColors.textMuted,
+                  color: AppColors.textSecondary,
                   letterSpacing: 0.3,
                   fontWeight: FontWeight.w500,
                   fontFamily: 'Inter',
@@ -1127,8 +1070,9 @@ class _GlassSearchBar extends StatelessWidget {
       height: 48,
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(18),
         border: Border.all(color: AppColors.border, width: 0.5),
+        boxShadow: AppColors.softShadow,
       ),
       child: TextField(
         controller: controller,
@@ -1180,8 +1124,9 @@ class _IconBtn extends StatelessWidget {
             height: 42,
             decoration: BoxDecoration(
               color: AppColors.surface,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(16),
               border: Border.all(color: AppColors.border, width: 0.5),
+              boxShadow: AppColors.softShadow,
             ),
             child: Icon(icon, color: AppColors.textSecondary, size: 20),
           ),
@@ -1607,12 +1552,13 @@ class _MyTaskCard extends StatelessWidget {
         color: isDone
             ? AppColors.card.withValues(alpha: 0.5)
             : AppColors.card,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(24),
         border: Border.all(
           color: isDone
               ? AppColors.border.withValues(alpha: 0.5)
               : AppColors.border,
         ),
+        boxShadow: AppColors.softShadow,
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,

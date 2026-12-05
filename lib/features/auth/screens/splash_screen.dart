@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/theme/app_text_styles.dart';
 
 
 class SplashScreen extends StatefulWidget {
@@ -115,8 +116,8 @@ class _SplashScreenState extends State<SplashScreen>
                               width: 80,
                               height: 80,
                               decoration: BoxDecoration(
-                                color: AppColors.accent,
-                                borderRadius: BorderRadius.circular(20),
+                                gradient: AppColors.accentGradient,
+                                borderRadius: BorderRadius.circular(28),
                                 boxShadow: [
                                   BoxShadow(
                                     color: AppColors.accent.withValues(alpha: 0.3),
@@ -157,15 +158,9 @@ class _SplashScreenState extends State<SplashScreen>
                 curve: Curves.easeOutCubic,
                 child: Column(
                   children: [
-                    const Text(
-                      'Flowva',
-                      style: TextStyle(
-                        color: AppColors.textPrimary,
-                        fontSize: 32,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: -0.5,
-                        fontFamily: 'Inter',
-                      ),
+                    Text(
+                      'Flowva.',
+                      style: AppTextStyles.display.copyWith(fontSize: 48),
                     ),
                     const SizedBox(height: 8),
                     Container(
@@ -174,13 +169,13 @@ class _SplashScreenState extends State<SplashScreen>
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: AppColors.accent.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(20),
+                        color: AppColors.accentSoft,
+                        borderRadius: BorderRadius.circular(999),
                       ),
                       child: const Text(
                         'Work Together. Flow Better.',
                         style: TextStyle(
-                          color: AppColors.accent,
+                          color: AppColors.textSecondary,
                           fontSize: 13,
                           fontWeight: FontWeight.w500,
                           letterSpacing: 0.3,

@@ -37,12 +37,12 @@ class FlowvaAvatar extends StatelessWidget {
 
   Color _nameToColor(String name) {
     final colors = [
-      const Color(0xFF4B5563),
-      const Color(0xFF6366F1),
-      const Color(0xFF8B5CF6),
+      AppColors.accent,
+      AppColors.accentLight,
+      AppColors.warning,
       const Color(0xFFEC4899),
-      const Color(0xFF14B8A6),
-      const Color(0xFFF59E0B),
+      AppColors.success,
+      AppColors.ink,
     ];
     final index = name.isEmpty ? 0 : name.codeUnitAt(0) % colors.length;
     return colors[index];

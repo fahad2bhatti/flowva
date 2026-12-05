@@ -38,9 +38,9 @@ class WorkloadChart extends StatelessWidget {
             show: true,
             drawVerticalLine: false,
             horizontalInterval: 1,
-            getDrawingHorizontalLine: (_) => FlLine(
-              color: AppColors.border.withValues(alpha: 0.3),
-              strokeWidth: 0.5,
+            getDrawingHorizontalLine: (_) => const FlLine(
+              color: AppColors.border,
+              strokeWidth: 0.7,
             ),
           ),
           borderData: FlBorderData(show: false),
@@ -85,13 +85,13 @@ class WorkloadChart extends StatelessWidget {
                   toY: entry.value.value.toDouble(),
                   width: 20,
                   borderRadius: const BorderRadius.vertical(
-                      top: Radius.circular(6)),
+                      top: Radius.circular(8)),
                   gradient: const LinearGradient(
                     begin: Alignment.bottomCenter,
                     end: Alignment.topCenter,
                     colors: [
                       AppColors.accent,
-                      Color(0xFF6366F1),
+                      AppColors.accentLight,
                     ],
                   ),
                 ),
@@ -100,6 +100,7 @@ class WorkloadChart extends StatelessWidget {
           }).toList(),
           barTouchData: BarTouchData(
             touchTooltipData: BarTouchTooltipData(
+              getTooltipColor: (_) => AppColors.ink,
               getTooltipItem: (group, groupIndex, rod, rodIndex) {
                 return BarTooltipItem(
                   '${entries[groupIndex].key}\n${rod.toY.toInt()} tasks',

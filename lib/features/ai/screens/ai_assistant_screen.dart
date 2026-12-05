@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flowva/core/constants/app_colors.dart';
+import 'package:flowva/core/theme/app_text_styles.dart';
 import 'package:flowva/features/ai/controllers/ai_controller.dart';
 import 'package:flowva/data/models/group_model.dart';
 import 'package:flowva/data/models/task_model.dart';
@@ -175,14 +176,7 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
           icon: const Icon(Icons.arrow_back_rounded, color: AppColors.textSecondary),
           onPressed: _safePop, // FIX 2 applied
         ),
-        title: const Text(
-          'Flowva AI',
-          style: TextStyle(
-            color: AppColors.textPrimary,
-            fontWeight: FontWeight.w600,
-            fontSize: 18,
-          ),
-        ),
+        title: const Text('Flowva AI', style: AppTextStyles.headlineSmall),
         backgroundColor: AppColors.background,
         elevation: 0,
         actions: [
@@ -237,42 +231,45 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
   }
 
   Widget _buildWelcomeCard() {
+    // Atoms-style dark ink section on the cream canvas.
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppColors.accent.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.accent.withValues(alpha: 0.2)),
+        color: AppColors.ink,
+        borderRadius: BorderRadius.circular(28),
+        boxShadow: AppColors.softShadow,
       ),
       child: Row(
         children: [
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: AppColors.accent.withValues(alpha: 0.15),
+              gradient: AppColors.accentGradient,
               borderRadius: BorderRadius.circular(16),
             ),
             child: const Icon(Icons.auto_awesome_rounded,
-                color: AppColors.accent, size: 28),
+                color: Colors.white, size: 28),
           ),
           const SizedBox(width: 16),
-          const Expanded(
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                const Text(
                   'Flowva AI Assistant',
                   style: TextStyle(
-                    color: AppColors.accent,
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                    fontSize: 17,
+                    fontWeight: FontWeight.w600,
+                    fontFamily: 'serif',
                   ),
                 ),
-                SizedBox(height: 4),
+                const SizedBox(height: 4),
                 Text(
                   'Your AI project manager. Ask me anything about your team!',
-                  style:
-                  TextStyle(color: AppColors.textSecondary, fontSize: 13),
+                  style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.75),
+                      fontSize: 13),
                 ),
               ],
             ),
@@ -300,8 +297,9 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
               const TextStyle(color: AppColors.textPrimary, fontSize: 13)),
           avatar: Icon(s['icon'] as IconData, color: AppColors.accent, size: 18),
           onPressed: () => _onSuggestionTap(s['label'] as String),
-          backgroundColor: AppColors.surface,
+          backgroundColor: AppColors.card,
           side: const BorderSide(color: AppColors.border),
+          shape: const StadiumBorder(),
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         );
       }).toList(),
@@ -318,16 +316,17 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
         constraints:
         BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.75),
         decoration: BoxDecoration(
-          color: isUser ? AppColors.accent : AppColors.card,
+          color: isUser ? AppColors.ink : AppColors.card,
           borderRadius: BorderRadius.only(
-            topLeft: const Radius.circular(16),
-            topRight: const Radius.circular(16),
+            topLeft: const Radius.circular(22),
+            topRight: const Radius.circular(22),
             bottomLeft:
-            isUser ? const Radius.circular(16) : const Radius.circular(4),
+            isUser ? const Radius.circular(22) : const Radius.circular(4),
             bottomRight:
-            isUser ? const Radius.circular(4) : const Radius.circular(16),
+            isUser ? const Radius.circular(4) : const Radius.circular(22),
           ),
           border: isUser ? null : Border.all(color: AppColors.border),
+          boxShadow: isUser ? null : AppColors.softShadow,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -377,7 +376,7 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: BoxDecoration(
           color: AppColors.card,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(22),
           border: Border.all(color: AppColors.border),
         ),
         child: Row(
@@ -401,17 +400,16 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
   Widget _buildInputBar() {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        border: Border(top: BorderSide(color: AppColors.border, width: 0.5)),
+      decoration: const BoxDecoration(
+        color: AppColors.background,
       ),
       child: Row(
         children: [
           Container(
             decoration: BoxDecoration(
               color: AppColors.card,
-              borderRadius: BorderRadius.circular(30),
-              border: Border.all(color: AppColors.border),
+              shape: BoxShape.circle,
+              boxShadow: AppColors.softShadow,
             ),
             child: IconButton(
               icon: const Icon(Icons.add_rounded,
@@ -425,8 +423,8 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               decoration: BoxDecoration(
                 color: AppColors.card,
-                borderRadius: BorderRadius.circular(30),
-                border: Border.all(color: AppColors.border),
+                borderRadius: BorderRadius.circular(999),
+                boxShadow: AppColors.softShadow,
               ),
               child: TextField(
                 controller: _messageController,
@@ -451,7 +449,7 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
               width: 44,
               height: 44,
               decoration: const BoxDecoration(
-                  color: AppColors.accent, shape: BoxShape.circle),
+                  color: AppColors.ink, shape: BoxShape.circle),
               child:
               const Icon(Icons.send_rounded, color: Colors.white, size: 20),
             ),
@@ -470,7 +468,7 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
         padding: const EdgeInsets.all(20),
         decoration: const BoxDecoration(
           color: AppColors.card,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -484,11 +482,7 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
                 borderRadius: BorderRadius.circular(4),
               ),
             ),
-            const Text('Quick Actions',
-                style: TextStyle(
-                    color: AppColors.textPrimary,
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold)),
+            const Text('Quick Actions', style: AppTextStyles.headlineSmall),
             const SizedBox(height: 16),
             _buildQuickActionItem(Icons.auto_awesome_rounded, 'Daily Standup',
                     () {
@@ -529,8 +523,8 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
       leading: Container(
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
-          color: AppColors.accent.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(12),
+          color: AppColors.accentSoft,
+          borderRadius: BorderRadius.circular(14),
         ),
         child: Icon(icon, color: AppColors.accent, size: 22),
       ),

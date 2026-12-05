@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flowva/core/constants/app_colors.dart';
 
+/// Soft tinted pill (Atoms redesign).
 class StatusBadge extends StatelessWidget {
   final String status;
   final String size;
@@ -20,25 +21,25 @@ class StatusBadge extends StatelessWidget {
 
     switch (status.toLowerCase()) {
       case 'todo':
-        bgColor = AppColors.textMuted.withValues(alpha: 0.15);
+        bgColor = AppColors.cardAlt;
         textColor = AppColors.textSecondary;
         label = 'To Do';
         icon = Icons.circle_outlined;
         break;
       case 'in_progress':
-        bgColor = AppColors.warning.withValues(alpha: 0.15);
-        textColor = AppColors.warning;
+        bgColor = AppColors.accentSoft;
+        textColor = const Color(0xFFB25F0E);
         label = 'In Progress';
         icon = Icons.hourglass_empty_rounded;
         break;
       case 'done':
-        bgColor = AppColors.success.withValues(alpha: 0.15);
+        bgColor = AppColors.success.withValues(alpha: 0.12);
         textColor = AppColors.success;
         label = 'Done';
         icon = Icons.check_circle_rounded;
         break;
       default:
-        bgColor = AppColors.surface;
+        bgColor = AppColors.cardAlt;
         textColor = AppColors.textSecondary;
         label = status;
         icon = Icons.help_outline;
@@ -69,7 +70,7 @@ class StatusBadge extends StatelessWidget {
       padding: EdgeInsets.symmetric(horizontal: padding, vertical: padding - 2),
       decoration: BoxDecoration(
         color: bgColor,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(999),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -90,4 +91,3 @@ class StatusBadge extends StatelessWidget {
     );
   }
 }
-

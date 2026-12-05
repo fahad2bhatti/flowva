@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/theme/app_text_styles.dart';
 import '../controllers/auth_controller.dart';
 import '../widgets/auth_text_field.dart';
 import '../widgets/auth_button.dart';
@@ -41,16 +43,12 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
           builder: (context) => AlertDialog(
             backgroundColor: AppColors.card,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(24),
               side: const BorderSide(color: AppColors.border, width: 0.5),
             ),
             title: const Text(
               'Reset Email Sent',
-              style: TextStyle(
-                color: AppColors.textPrimary,
-                fontWeight: FontWeight.bold,
-                fontFamily: 'Inter',
-              ),
+              style: AppTextStyles.headlineSmall,
             ),
             content: Text(
               'A password reset link has been successfully sent to ${_emailController.text.trim()}. Please check your email inbox and spam folder.',
@@ -138,8 +136,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                       height: 80,
                       decoration: BoxDecoration(
                         color: AppColors.card,
-                        borderRadius: BorderRadius.circular(20),
+                        borderRadius: BorderRadius.circular(24),
                         border: Border.all(color: AppColors.border, width: 0.5),
+                        boxShadow: AppColors.softShadow,
                       ),
                       alignment: Alignment.center,
                       child: const Icon(
@@ -152,16 +151,19 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                   const SizedBox(height: 24),
                   const Center(
                     child: Text(
-                      'Reset Password',
-                      style: TextStyle(
-                        color: AppColors.textPrimary,
-                        fontSize: 26,
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: -0.5,
-                        fontFamily: 'Inter',
-                      ),
+                      'ACCOUNT RECOVERY',
+                      style: AppTextStyles.label,
                     ),
                   ),
+                  const SizedBox(height: 8),
+                  Center(
+                    child: const Text(
+                      'Reset Password',
+                      style: AppTextStyles.headline,
+                    ),
+                  ).animate().fadeIn(
+                        duration: const Duration(milliseconds: 400),
+                      ).slideY(begin: 0.08, curve: Curves.easeOut),
                   const SizedBox(height: 12),
                   const Padding(
                     padding: EdgeInsets.symmetric(horizontal: 16),
@@ -201,7 +203,10 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                     text: 'Send Reset Email',
                     onPressed: _handleResetPassword,
                     isLoading: _isLoading,
-                  ),
+                  ).animate().fadeIn(
+                        duration: const Duration(milliseconds: 400),
+                        delay: const Duration(milliseconds: 150),
+                      ).slideY(begin: 0.08, curve: Curves.easeOut),
                 ],
               ),
             ),

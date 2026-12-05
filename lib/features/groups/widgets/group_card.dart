@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/theme/app_text_styles.dart';
 import '../../../../data/models/group_model.dart';
 import 'package:flutter/services.dart';
 
@@ -52,7 +53,7 @@ class _GroupCardState extends State<GroupCard>
         padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
         decoration: BoxDecoration(
           color: AppColors.card,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
           border: const Border(
             top: BorderSide(color: AppColors.border, width: 0.5),
           ),
@@ -94,8 +95,8 @@ class _GroupCardState extends State<GroupCard>
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 20),
               decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(16),
+                color: AppColors.cardAlt,
+                borderRadius: BorderRadius.circular(20),
                 border: Border.all(color: AppColors.border, width: 0.5),
               ),
               child: Text(
@@ -113,10 +114,10 @@ class _GroupCardState extends State<GroupCard>
             // Copy button
             ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.accent,
+                backgroundColor: AppColors.ink,
                 foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(999),
                 ),
                 minimumSize: const Size(double.infinity, 48),
                 elevation: 0,
@@ -162,10 +163,13 @@ class _GroupCardState extends State<GroupCard>
     );
   }
 
-  // FIX: Force all group avatars to use graphite color (no green/teal/blue)
+  // Avatar uses the group's own color (stored as '#RRGGBB'), accent fallback.
   Color _getAvatarColor() {
-    // All groups now use graphite accent - no more green/teal/blue
-    return AppColors.accent;
+    final cleaned = widget.group.color.trim().replaceFirst('#', '');
+    if (cleaned.length != 6) return AppColors.accent;
+    final value = int.tryParse(cleaned, radix: 16);
+    if (value == null) return AppColors.accent;
+    return Color(0xFF000000 | value);
   }
 
   String _formatLastActive(DateTime dt) {
@@ -205,8 +209,9 @@ class _GroupCardState extends State<GroupCard>
           margin: const EdgeInsets.only(bottom: 12),
           decoration: BoxDecoration(
             color: AppColors.card,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(28),
             border: Border.all(color: AppColors.border, width: 0.5),
+            boxShadow: AppColors.softShadow,
           ),
           child: Padding(
             padding: const EdgeInsets.all(16),
@@ -227,13 +232,7 @@ class _GroupCardState extends State<GroupCard>
                           Expanded(
                             child: Text(
                               widget.group.name,
-                              style: const TextStyle(
-                                color: AppColors.textPrimary,
-                                fontSize: 16,
-                                fontWeight: FontWeight.w600,
-                                letterSpacing: -0.2,
-                                fontFamily: 'Inter',
-                              ),
+                              style: AppTextStyles.headlineSmall,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -261,21 +260,37 @@ class _GroupCardState extends State<GroupCard>
 
                       const SizedBox(height: 8),
 
-                      // Member count + last active row
+                      // Member count chip + last active row
                       Row(
                         children: [
-                          Icon(
-                            Icons.group_outlined,
-                            size: 12,
-                            color: AppColors.textMuted,
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            '${widget.group.memberCount} member${widget.group.memberCount == 1 ? '' : 's'}',
-                            style: const TextStyle(
-                              color: AppColors.textMuted,
-                              fontSize: 11,
-                              fontFamily: 'Inter',
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.cardAlt,
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(
+                                  Icons.group_outlined,
+                                  size: 11,
+                                  color: AppColors.accent,
+                                ),
+                                const SizedBox(width: 4),
+                                Text(
+                                  '${widget.group.memberCount} member${widget.group.memberCount == 1 ? '' : 's'}',
+                                  style: const TextStyle(
+                                    color: AppColors.textSecondary,
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w600,
+                                    fontFamily: 'Inter',
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                           const SizedBox(width: 12),
@@ -328,7 +343,7 @@ class _GroupAvatar extends StatelessWidget {
       height: 52,
       decoration: BoxDecoration(
         color: color,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(18),
         boxShadow: [
           BoxShadow(
             color: color.withValues(alpha: 0.25),

@@ -1,117 +1,140 @@
 import 'package:flutter/material.dart';
 import '../constants/app_colors.dart';
 
-// Light theme is similar but with light backgrounds
+/// Flowva light theme — Atoms-inspired warm design system.
+/// Cream canvas, white pebble cards (radius 24), black pill buttons,
+/// serif display headlines. See docs/REDESIGN_ATOMS_STYLE.md.
 final ThemeData lightTheme = ThemeData(
   useMaterial3: true,
   brightness: Brightness.light,
-  scaffoldBackgroundColor: const Color(0xFFF6F8FA),
-
+  scaffoldBackgroundColor: AppColors.background,
   colorScheme: const ColorScheme.light(
     primary: AppColors.accent,
-    secondary: AppColors.accent,
-    surface: Color(0xFFF6F8FA),
+    secondary: AppColors.accentLight,
+    surface: AppColors.surface,
     error: AppColors.error,
     onPrimary: Colors.white,
     onSecondary: Colors.white,
-    onSurface: Color(0xFF1F2937),
+    onSurface: AppColors.textPrimary,
   ),
-
   appBarTheme: const AppBarTheme(
-    backgroundColor: Color(0xFFF6F8FA),
+    backgroundColor: AppColors.background,
     elevation: 0,
     centerTitle: false,
     titleTextStyle: TextStyle(
-      color: Color(0xFF1F2937),
+      color: AppColors.textPrimary,
       fontSize: 20,
       fontWeight: FontWeight.w600,
-      fontFamily: 'Inter',
+      fontFamily: 'serif',
     ),
-    iconTheme: IconThemeData(
-      color: Color(0xFF6B7280),
-      size: 22,
-    ),
+    iconTheme: IconThemeData(color: AppColors.textPrimary, size: 22),
   ),
-
   cardTheme: CardThemeData(
-    color: Colors.white,
+    color: AppColors.card,
     elevation: 0,
+    shadowColor: AppColors.ink.withValues(alpha: 0.08),
     shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(12),
-      side: const BorderSide(color: Color(0xFFE5E7EB), width: 0.5),
+      borderRadius: BorderRadius.circular(24),
+      side: const BorderSide(color: AppColors.border, width: 1),
     ),
     margin: EdgeInsets.zero,
   ),
-
   inputDecorationTheme: InputDecorationTheme(
     filled: true,
-    fillColor: Colors.white,
+    fillColor: AppColors.surface,
     border: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(10),
-      borderSide: const BorderSide(color: Color(0xFFE5E7EB), width: 0.5),
+      borderRadius: BorderRadius.circular(18),
+      borderSide: const BorderSide(color: AppColors.border, width: 1),
     ),
     enabledBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(10),
-      borderSide: const BorderSide(color: Color(0xFFE5E7EB), width: 0.5),
+      borderRadius: BorderRadius.circular(18),
+      borderSide: const BorderSide(color: AppColors.border, width: 1),
     ),
     focusedBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(10),
-      borderSide: const BorderSide(color: AppColors.accent, width: 1),
+      borderRadius: BorderRadius.circular(18),
+      borderSide: const BorderSide(color: AppColors.accent, width: 1.4),
     ),
     hintStyle: const TextStyle(
-      color: Color(0xFF9CA3AF),
+      color: AppColors.textMuted,
       fontSize: 14,
       fontFamily: 'Inter',
     ),
-    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+    contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
   ),
 
+  // Primary actions = Atoms-style black pills.
   elevatedButtonTheme: ElevatedButtonThemeData(
     style: ElevatedButton.styleFrom(
-      backgroundColor: AppColors.accent,
+      backgroundColor: AppColors.ink,
       foregroundColor: Colors.white,
-      minimumSize: const Size(double.infinity, 44),
+      minimumSize: const Size(double.infinity, 54),
       elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(8),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
       textStyle: const TextStyle(
-        fontSize: 14,
-        fontWeight: FontWeight.w500,
+        fontSize: 15,
+        fontWeight: FontWeight.w600,
         fontFamily: 'Inter',
       ),
     ),
   ),
-
   textTheme: const TextTheme(
+    headlineMedium: TextStyle(
+      fontSize: 26,
+      fontWeight: FontWeight.w600,
+      color: AppColors.textPrimary,
+      fontFamily: 'serif',
+    ),
+    titleLarge: TextStyle(
+      fontSize: 20,
+      fontWeight: FontWeight.w600,
+      color: AppColors.textPrimary,
+      fontFamily: 'serif',
+    ),
     bodyLarge: TextStyle(
       fontSize: 15,
-      color: Color(0xFF1F2937),
+      color: AppColors.textPrimary,
       fontFamily: 'Inter',
     ),
     bodyMedium: TextStyle(
       fontSize: 14,
-      color: Color(0xFF6B7280),
+      color: AppColors.textSecondary,
       fontFamily: 'Inter',
     ),
     bodySmall: TextStyle(
       fontSize: 12,
-      color: Color(0xFF9CA3AF),
+      color: AppColors.textMuted,
       fontFamily: 'Inter',
     ),
   ),
-
-  dividerTheme: const DividerThemeData(
-    color: Color(0xFFE5E7EB),
-    thickness: 0.5,
+  dividerTheme: const DividerThemeData(color: AppColors.border, thickness: 1),
+  chipTheme: ChipThemeData(
+    backgroundColor: AppColors.surface,
+    selectedColor: AppColors.ink,
+    side: const BorderSide(color: AppColors.border),
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
+    labelStyle: const TextStyle(
+      fontFamily: 'Inter',
+      fontSize: 12.5,
+      color: AppColors.textPrimary,
+    ),
   ),
-
+  floatingActionButtonTheme: const FloatingActionButtonThemeData(
+    backgroundColor: AppColors.accent,
+    foregroundColor: Colors.white,
+    elevation: 4,
+    shape: CircleBorder(),
+  ),
   bottomNavigationBarTheme: const BottomNavigationBarThemeData(
-    backgroundColor: Colors.white,
-    selectedItemColor: AppColors.accent,
-    unselectedItemColor: Color(0xFF9CA3AF),
+    backgroundColor: AppColors.surface,
+    selectedItemColor: AppColors.ink,
+    unselectedItemColor: AppColors.textMuted,
     type: BottomNavigationBarType.fixed,
     elevation: 0,
   ),
+  snackBarTheme: SnackBarThemeData(
+    backgroundColor: AppColors.ink,
+    contentTextStyle: const TextStyle(color: Colors.white, fontFamily: 'Inter'),
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+    behavior: SnackBarBehavior.floating,
+  ),
 );
-

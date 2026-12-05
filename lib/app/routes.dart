@@ -18,12 +18,15 @@ import '../features/feed/screens/group_feed_screen.dart';
 import '../features/chat/screens/chat_screens.dart';
 
 import '../features/chat/screens/group_chat_screen.dart';
-import '../features/chat/screens/dm_screen.dart';           // ← ADDED
-import '../features/chat/screens/dm_list_screen.dart';      // ← ADDED
+import '../features/chat/screens/dm_screen.dart'; // ← ADDED
+import '../features/chat/screens/dm_list_screen.dart'; // ← ADDED
 
 import '../features/search/screens/search_screen.dart';
 
 import '../features/tasks/screens/tasks_screen.dart';
+import '../features/tasks/screens/task_detail_screen.dart';
+import '../features/feed/screens/post_detail_screen.dart';
+import '../features/groups/screens/group_settings_screen.dart';
 
 import '../features/members/screens/group_members_screen.dart';
 import '../features/profile/screens/profile_screen.dart';
@@ -64,11 +67,15 @@ class NotFoundScreen extends StatelessWidget {
           children: const [
             Icon(Icons.error_outline, size: 96, color: AppColors.error),
             SizedBox(height: 24),
-            Text('Page not found',
-                style: TextStyle(color: AppColors.textPrimary, fontSize: 24)),
+            Text(
+              'Page not found',
+              style: TextStyle(color: AppColors.textPrimary, fontSize: 24),
+            ),
             SizedBox(height: 12),
-            Text('The requested route does not exist.',
-                style: TextStyle(color: AppColors.textSecondary)),
+            Text(
+              'The requested route does not exist.',
+              style: TextStyle(color: AppColors.textSecondary),
+            ),
           ],
         ),
       ),
@@ -78,7 +85,10 @@ class NotFoundScreen extends StatelessWidget {
 
 // ── Transition helpers ────────────────────────────────────────────────────────
 CustomTransitionPage<void> _fadeTransition(
-    BuildContext context, GoRouterState state, Widget child) {
+  BuildContext context,
+  GoRouterState state,
+  Widget child,
+) {
   return CustomTransitionPage<void>(
     key: state.pageKey,
     child: child,
@@ -88,15 +98,46 @@ CustomTransitionPage<void> _fadeTransition(
 }
 
 CustomTransitionPage<void> _slideTransition(
-    BuildContext context, GoRouterState state, Widget child) {
+  BuildContext context,
+  GoRouterState state,
+  Widget child,
+) {
   return CustomTransitionPage<void>(
     key: state.pageKey,
     child: child,
     transitionsBuilder: (context, animation, _, child) {
-      final tween = Tween(begin: const Offset(1.0, 0.0), end: Offset.zero)
-          .chain(CurveTween(curve: Curves.easeInOut));
-      return SlideTransition(
-          position: animation.drive(tween), child: child);
+      final tween = Tween(
+        begin: const Offset(1.0, 0.0),
+        end: Offset.zero,
+      ).chain(CurveTween(curve: Curves.easeInOut));
+      return SlideTransition(position: animation.drive(tween), child: child);
+    },
+  );
+}
+
+// ── Group feed loader (groupId se group fetch karke GroupFeedScreen) ─────────
+Widget _buildGroupFeed(String groupId) {
+  return FutureBuilder<DocumentSnapshot>(
+    future: FirebaseFirestore.instance.collection('groups').doc(groupId).get(),
+    builder: (context, snapshot) {
+      if (snapshot.connectionState == ConnectionState.waiting) {
+        return const Scaffold(
+          body: Center(
+            child: CircularProgressIndicator(color: AppColors.accent),
+          ),
+        );
+      }
+      if (snapshot.hasError || !snapshot.hasData || !snapshot.data!.exists) {
+        return const Scaffold(
+          body: Center(
+            child: Text(
+              'Group not found',
+              style: TextStyle(color: AppColors.textSecondary),
+            ),
+          ),
+        );
+      }
+      return GroupFeedScreen(group: GroupModel.fromFirestore(snapshot.data!));
     },
   );
 }
@@ -105,12 +146,13 @@ CustomTransitionPage<void> _slideTransition(
 final GoRouter router = GoRouter(
   navigatorKey: navigatorKey,
   initialLocation: '/splash',
-  refreshListenable:
-  GoRouterRefreshStream(FirebaseAuth.instance.authStateChanges()),
+  refreshListenable: GoRouterRefreshStream(
+    FirebaseAuth.instance.authStateChanges(),
+  ),
   redirect: (context, state) {
-    final loggedIn  = FirebaseAuth.instance.currentUser != null;
+    final loggedIn = FirebaseAuth.instance.currentUser != null;
     final loggingIn = state.matchedLocation.startsWith('/auth');
-    final isSplash  = state.matchedLocation == '/splash';
+    final isSplash = state.matchedLocation == '/splash';
 
     if (isSplash) return null;
     if (!loggedIn && !loggingIn) return '/auth/login';
@@ -168,7 +210,8 @@ final GoRouter router = GoRouter(
           return _slideTransition(c, s, GroupFeedScreen(group: group));
         }
         return _slideTransition(
-          c, s,
+          c,
+          s,
           FutureBuilder<DocumentSnapshot>(
             future: FirebaseFirestore.instance
                 .collection('groups')
@@ -182,7 +225,9 @@ final GoRouter router = GoRouter(
                   ),
                 );
               }
-              if (snapshot.hasError || !snapshot.hasData || !snapshot.data!.exists) {
+              if (snapshot.hasError ||
+                  !snapshot.hasData ||
+                  !snapshot.data!.exists) {
                 return const Scaffold(
                   body: Center(
                     child: Text(
@@ -205,7 +250,8 @@ final GoRouter router = GoRouter(
     GoRoute(
       path: '/chat/:groupId',
       pageBuilder: (c, s) => _slideTransition(
-        c, s,
+        c,
+        s,
         ChatScreen(
           groupId: s.pathParameters['groupId']!,
           channelName: 'general',
@@ -216,64 +262,78 @@ final GoRouter router = GoRouter(
     // ── Group routes ──────────────────────────────────────────────────────────
     GoRoute(
       path: '/group/:groupId/feed',
-      pageBuilder: (c, s) => _slideTransition(
-        c, s,
-        const Scaffold(body: Center(child: Text('Group Feed'))),
-      ),
+      pageBuilder: (c, s) =>
+          _slideTransition(c, s, _buildGroupFeed(s.pathParameters['groupId']!)),
     ),
     GoRoute(
       path: '/groups/:groupId/feed',
-      pageBuilder: (c, s) => _slideTransition(
-        c, s,
-        const Scaffold(body: Center(child: Text('Group Feed'))),
-      ),
+      pageBuilder: (c, s) =>
+          _slideTransition(c, s, _buildGroupFeed(s.pathParameters['groupId']!)),
     ),
     GoRoute(
       path: '/groups/:groupId/feed/:postId',
       pageBuilder: (c, s) => _slideTransition(
-        c, s,
-        const Scaffold(body: Center(child: Text('Post Detail'))),
+        c,
+        s,
+        PostDetailScreen(
+          groupId: s.pathParameters['groupId']!,
+          postId: s.pathParameters['postId']!,
+        ),
+      ),
+    ),
+    GoRoute(
+      path: '/group/:groupId/settings',
+      pageBuilder: (c, s) => _slideTransition(
+        c,
+        s,
+        GroupSettingsScreen(groupId: s.pathParameters['groupId']!),
       ),
     ),
     GoRoute(
       path: '/group/:groupId/chat',
       pageBuilder: (c, s) => _slideTransition(
-        c, s,
+        c,
+        s,
         GroupChatScreen(groupId: s.pathParameters['groupId']!),
       ),
     ),
     GoRoute(
       path: '/chat/:groupId/:channel',
       pageBuilder: (c, s) => _slideTransition(
-        c, s,
+        c,
+        s,
         GroupChatScreen(groupId: s.pathParameters['groupId']!),
       ),
     ),
     GoRoute(
       path: '/group/:groupId/tasks',
       pageBuilder: (c, s) => _slideTransition(
-        c, s,
+        c,
+        s,
         TasksScreen(groupId: s.pathParameters['groupId']!),
       ),
     ),
     GoRoute(
       path: '/groups/:groupId',
-      pageBuilder: (c, s) => _slideTransition(
-        c, s,
-        TasksScreen(groupId: s.pathParameters['groupId']!),
-      ),
+      pageBuilder: (c, s) =>
+          _slideTransition(c, s, _buildGroupFeed(s.pathParameters['groupId']!)),
     ),
     GoRoute(
       path: '/groups/:groupId/tasks/:taskId',
       pageBuilder: (c, s) => _slideTransition(
-        c, s,
-        TasksScreen(groupId: s.pathParameters['groupId']!),
+        c,
+        s,
+        TaskDetailScreen(
+          taskId: s.pathParameters['taskId']!,
+          groupId: s.pathParameters['groupId']!,
+        ),
       ),
     ),
     GoRoute(
       path: '/group/:groupId/members',
       pageBuilder: (c, s) => _slideTransition(
-        c, s,
+        c,
+        s,
         GroupMembersScreen(groupId: s.pathParameters['groupId']!),
       ),
     ),
@@ -286,7 +346,8 @@ final GoRouter router = GoRouter(
     GoRoute(
       path: '/profile/:userId',
       pageBuilder: (c, s) => _slideTransition(
-        c, s,
+        c,
+        s,
         ProfileScreen(userId: s.pathParameters['userId']),
       ),
     ),
@@ -296,13 +357,13 @@ final GoRouter router = GoRouter(
     ),
     GoRoute(
       path: '/profile/edit',
-      pageBuilder: (c, s) =>
-          _slideTransition(c, s, const EditProfileScreen()),
+      pageBuilder: (c, s) => _slideTransition(c, s, const EditProfileScreen()),
     ),
     GoRoute(
       path: '/profile/complete',
       pageBuilder: (c, s) => _slideTransition(
-        c, s,
+        c,
+        s,
         CompleteProfileScreen(
           name: FirebaseAuth.instance.currentUser?.displayName ?? '',
         ),
@@ -319,15 +380,15 @@ final GoRouter router = GoRouter(
     // ── AI ────────────────────────────────────────────────────────────────────
     GoRoute(
       path: '/ai',
-      pageBuilder: (c, s) =>
-          _slideTransition(c, s, const AIAssistantScreen()),
+      pageBuilder: (c, s) => _slideTransition(c, s, const AIAssistantScreen()),
     ),
 
     // ── Dashboard ─────────────────────────────────────────────────────────────
     GoRoute(
       path: '/dashboard/:groupId',
       pageBuilder: (c, s) => _slideTransition(
-        c, s,
+        c,
+        s,
         DashboardScreen(groupId: s.pathParameters['groupId']!),
       ),
     ),
@@ -347,7 +408,8 @@ final GoRouter router = GoRouter(
       pageBuilder: (c, s) {
         final extra = s.extra as Map<String, dynamic>? ?? {};
         return _slideTransition(
-          c, s,
+          c,
+          s,
           DMScreen(
             otherUserId: s.pathParameters['otherUserId']!,
             otherUserName: extra['otherUserName'] as String? ?? 'User',

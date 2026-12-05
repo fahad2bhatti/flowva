@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/theme/app_text_styles.dart';
 import '../../../data/models/user_model.dart';
 import '../controllers/profile_controller.dart';
 import '../../auth/controllers/auth_controller.dart';
@@ -205,7 +206,7 @@ class _LogoutButton extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 14),
           decoration: BoxDecoration(
             color        : AppColors.error.withValues(alpha: 0.08),
-            borderRadius : BorderRadius.circular(14),
+            borderRadius : BorderRadius.circular(999),
             border       : Border.all(
                 color: AppColors.error.withValues(alpha: 0.25)),
           ),
@@ -263,15 +264,8 @@ class _CoverAndAvatar extends StatelessWidget {
             ),
             child: !user.hasCover
                 ? Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    AppColors.accent.withValues(alpha: 0.3),
-                    AppColors.accent.withValues(alpha: 0.05),
-                  ],
-                  begin: Alignment.topLeft,
-                  end  : Alignment.bottomRight,
-                ),
+              decoration: const BoxDecoration(
+                gradient: AppColors.peachGradient,
               ),
             )
                 : null,
@@ -287,11 +281,12 @@ class _CoverAndAvatar extends StatelessWidget {
                   child: Container(
                     width: 36, height: 36,
                     decoration: BoxDecoration(
-                      color : Colors.black.withValues(alpha: 0.35),
+                      color : AppColors.surface,
                       shape : BoxShape.circle,
+                      boxShadow: AppColors.softShadow,
                     ),
                     child: const Icon(Icons.arrow_back_rounded,
-                        color: Colors.white, size: 18),
+                        color: AppColors.textPrimary, size: 18),
                   ),
                 ),
               ),
@@ -308,10 +303,10 @@ class _CoverAndAvatar extends StatelessWidget {
                       onTap: () => context.push('/profile/edit'),
                       child: Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 6),
+                            horizontal: 14, vertical: 7),
                         decoration: BoxDecoration(
-                          color        : Colors.black.withValues(alpha: 0.35),
-                          borderRadius : BorderRadius.circular(20),
+                          color        : AppColors.ink,
+                          borderRadius : BorderRadius.circular(999),
                         ),
                         child: const Row(
                           children: [
@@ -344,7 +339,7 @@ class _CoverAndAvatar extends StatelessWidget {
                     shape : BoxShape.circle,
                     border: Border.all(
                         color: AppColors.background, width: 3),
-                    color : AppColors.accent.withValues(alpha: 0.2),
+                    color : AppColors.accentSoft,
                     image : user.hasPhoto
                         ? DecorationImage(
                         image: NetworkImage(user.photoUrl),
@@ -358,7 +353,7 @@ class _CoverAndAvatar extends StatelessWidget {
                           ? user.name[0].toUpperCase()
                           : 'U',
                       style: const TextStyle(
-                        color      : Colors.white,
+                        color      : AppColors.accent,
                         fontSize   : 30,
                         fontWeight : FontWeight.bold,
                         fontFamily : 'Inter',
@@ -446,23 +441,15 @@ class _NameSection extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text(user.name,
-                    style: const TextStyle(
-                        color        : AppColors.textPrimary,
-                        fontSize     : 22,
-                        fontWeight   : FontWeight.w700,
-                        letterSpacing: -0.3,
-                        fontFamily   : 'Inter')),
+                child: Text(user.name, style: AppTextStyles.headline),
               ),
               if (user.isVerified)
                 Container(
                   padding: const EdgeInsets.symmetric(
                       horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
-                    color        : AppColors.accent.withValues(alpha: 0.1),
-                    borderRadius : BorderRadius.circular(20),
-                    border       : Border.all(
-                        color: AppColors.accent.withValues(alpha: 0.3)),
+                    color        : AppColors.accentSoft,
+                    borderRadius : BorderRadius.circular(999),
                   ),
                   child: const Row(
                     children: [
@@ -563,9 +550,9 @@ class _StatsRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Container(
         decoration: BoxDecoration(
-          color        : const Color(0xFF0E0E1A),
-          borderRadius : BorderRadius.circular(14),
-          border       : Border.all(color: AppColors.border),
+          color        : AppColors.card,
+          borderRadius : BorderRadius.circular(24),
+          boxShadow    : AppColors.softShadow,
         ),
         child: Row(
           children: [
@@ -604,9 +591,9 @@ class _StatCell extends StatelessWidget {
             Text(value,
                 style: const TextStyle(
                     color      : AppColors.textPrimary,
-                    fontSize   : 18,
-                    fontWeight : FontWeight.w700,
-                    fontFamily : 'Inter')),
+                    fontSize   : 20,
+                    fontWeight : FontWeight.w600,
+                    fontFamily : 'serif')),
             const SizedBox(height: 2),
             Text(label,
                 style: const TextStyle(
@@ -645,11 +632,10 @@ class _CompletionBar extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Container(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color        : const Color(0xFF0E0E1A),
-          borderRadius : BorderRadius.circular(14),
-          border       : Border.all(color: AppColors.border),
+          color        : AppColors.cardAlt,
+          borderRadius : BorderRadius.circular(24),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -710,10 +696,8 @@ class _StatusCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
-          color  : AppColors.accent.withValues(alpha: 0.06),
-          borderRadius: BorderRadius.circular(12),
-          border : Border.all(
-              color: AppColors.accent.withValues(alpha: 0.15)),
+          color  : AppColors.cardAlt,
+          borderRadius: BorderRadius.circular(20),
         ),
         child: Row(
           children: [
@@ -769,7 +753,7 @@ class _TagsSection extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: isAccent
                       ? AppColors.accent.withValues(alpha: 0.08)
-                      : const Color(0xFF0E0E1A),
+                      : AppColors.card,
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
                     color: isAccent
@@ -834,7 +818,7 @@ class _BadgesSection extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(
                     horizontal: 10, vertical: 6),
                 decoration: BoxDecoration(
-                  color        : const Color(0xFF0E0E1A),
+                  color        : AppColors.card,
                   borderRadius : BorderRadius.circular(20),
                   border       : Border.all(color: AppColors.border),
                 ),
@@ -917,9 +901,9 @@ class _AboutRow extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color        : const Color(0xFF0E0E1A),
-        borderRadius : BorderRadius.circular(12),
-        border       : Border.all(color: AppColors.border),
+        color        : AppColors.card,
+        borderRadius : BorderRadius.circular(20),
+        boxShadow    : AppColors.softShadow,
       ),
       child: Row(
         children: [
@@ -1002,11 +986,11 @@ class _PostsTab extends StatelessWidget {
             final data = posts[i].data();
             return Container(
               margin  : const EdgeInsets.only(bottom: 10),
-              padding : const EdgeInsets.all(14),
+              padding : const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color        : const Color(0xFF0E0E1A),
-                borderRadius : BorderRadius.circular(14),
-                border       : Border.all(color: AppColors.border),
+                color        : AppColors.card,
+                borderRadius : BorderRadius.circular(24),
+                boxShadow    : AppColors.softShadow,
               ),
               child: Text(
                 data['content']?.toString() ?? '',
@@ -1044,21 +1028,24 @@ class _OutlineBtn extends StatelessWidget {
     return GestureDetector(
       onTap : onTap,
       child : Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
         decoration: BoxDecoration(
-          color        : filled
-              ? AppColors.accent
-              : Colors.black.withValues(alpha: 0.3),
-          borderRadius : BorderRadius.circular(20),
-          border       : filled ? null : Border.all(color: Colors.white38),
+          gradient     : filled ? AppColors.accentGradient : null,
+          color        : filled ? null : AppColors.surface,
+          borderRadius : BorderRadius.circular(999),
+          boxShadow    : filled ? null : AppColors.softShadow,
         ),
         child: Row(
           children: [
-            Icon(icon, color: Colors.white, size: 13),
+            Icon(icon,
+                color: filled ? Colors.white : AppColors.textPrimary,
+                size: 13),
             const SizedBox(width: 5),
             Text(label,
-                style: const TextStyle(
-                    color      : Colors.white,
+                style: TextStyle(
+                    color      : filled
+                        ? Colors.white
+                        : AppColors.textPrimary,
                     fontSize   : 12,
                     fontWeight : FontWeight.w600,
                     fontFamily : 'Inter')),

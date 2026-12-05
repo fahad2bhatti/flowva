@@ -11,8 +11,9 @@ class FlowvaApp extends StatelessWidget {
       title: 'Flowva',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
-      darkTheme: AppTheme.darkTheme,
-      themeMode: ThemeMode.dark,
+      darkTheme: AppTheme.lightTheme,
+      // Redesign: Flowva ab Atoms-style warm light theme par hai.
+      themeMode: ThemeMode.light,
       routerConfig: router,
     );
   }
