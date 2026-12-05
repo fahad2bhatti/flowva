@@ -98,13 +98,7 @@ class _SignupScreenState extends State<SignupScreen> {
                       decoration: BoxDecoration(
                         gradient: AppColors.accentGradient,
                         borderRadius: BorderRadius.circular(24),
-                        boxShadow: [
-                          BoxShadow(
-                            color: AppColors.accent.withValues(alpha: 0.25),
-                            blurRadius: 15,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
+                        boxShadow: AppColors.softShadow,
                       ),
                       alignment: Alignment.center,
                       child: const Text(

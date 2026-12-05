@@ -208,13 +208,7 @@ class _LoginScreenState extends State<LoginScreen>
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   gradient: AppColors.accentGradient,
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppColors.accent.withValues(alpha: 0.25),
-                      blurRadius: 30,
-                      spreadRadius: 4,
-                    ),
-                  ],
+                  boxShadow: AppColors.softShadow,
                 ),
                 child: const Center(child: _FlowvaLogoContent()),
               ),

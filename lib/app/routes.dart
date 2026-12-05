@@ -22,6 +22,7 @@ import '../features/chat/screens/dm_screen.dart'; // ← ADDED
 import '../features/chat/screens/dm_list_screen.dart'; // ← ADDED
 
 import '../features/search/screens/search_screen.dart';
+import '../features/profile/screens/saved_messages_screen.dart';
 
 import '../features/tasks/screens/tasks_screen.dart';
 import '../features/tasks/screens/task_detail_screen.dart';
@@ -354,6 +355,11 @@ final GoRouter router = GoRouter(
     GoRoute(
       path: '/search',
       pageBuilder: (c, s) => _slideTransition(c, s, const SearchScreen()),
+    ),
+    GoRoute(
+      path: '/saved',
+      pageBuilder: (c, s) =>
+          _slideTransition(c, s, const SavedMessagesScreen()),
     ),
     GoRoute(
       path: '/profile/edit',

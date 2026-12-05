@@ -73,6 +73,7 @@ class DmMessageModel {
   final Timestamp createdAt;
   final String? replyToId;
   final String? replyToContent;
+  final bool edited;
 
   const DmMessageModel({
     required this.id,
@@ -84,6 +85,7 @@ class DmMessageModel {
     required this.createdAt,
     this.replyToId,
     this.replyToContent,
+    this.edited = false,
   });
 
   factory DmMessageModel.fromFirestore(DocumentSnapshot doc) {
@@ -98,6 +100,7 @@ class DmMessageModel {
       createdAt      : data['createdAt']      as Timestamp? ?? Timestamp.now(),
       replyToId      : data['replyToId']      as String?,
       replyToContent : data['replyToContent'] as String?,
+      edited         : data['edited']         as bool?   ?? false,
     );
   }
 

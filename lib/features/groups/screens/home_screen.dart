@@ -12,6 +12,8 @@ import '../../tasks/controllers/task_controller.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flowva/shared/widgets/bottom_nav_bar.dart';
 import 'package:flowva/shared/widgets/task_assignment_banner.dart';
+import '../../../data/repositories/notification_repository.dart';
+import '../../tasks/screens/create_task_screen.dart';
 import '../../profile/screens/profile_screen.dart';
 import 'package:flowva/features/ai/screens/ai_assistant_screen.dart';
 
@@ -23,10 +25,11 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen>
-    with TickerProviderStateMixin {
+    with TickerProviderStateMixin, WidgetsBindingObserver {
   int _selectedIndex = 0;
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
+  bool _showAllGroups = false;
   String _taskFilter = 'All';
 
   // FAB animation
@@ -44,9 +47,36 @@ class _HomeScreenState extends State<HomeScreen>
   // AI banner pulse
   late AnimationController _pulseController;
 
+  // ── Presence (Slack-style online status) ─────────────────────────────
+  Future<void> _setPresence(bool online) async {
+    final uid = AuthController.instance.getCurrentUser()?.uid;
+    if (uid == null) return;
+    try {
+      await FirebaseFirestore.instance.collection('users').doc(uid).update({
+        'isOnline': online,
+        'lastActive': FieldValue.serverTimestamp(),
+      });
+    } catch (_) {
+      // Presence is best-effort; never block the UI on it.
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _setPresence(true);
+    } else if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.detached ||
+        state == AppLifecycleState.hidden) {
+      _setPresence(false);
+    }
+  }
+
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _setPresence(true);
 
     // FAB
     _fabController = AnimationController(
@@ -91,6 +121,8 @@ class _HomeScreenState extends State<HomeScreen>
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _setPresence(false);
     _searchController.dispose();
     _fabController.dispose();
     _heroController.dispose();
@@ -206,11 +238,14 @@ class _HomeScreenState extends State<HomeScreen>
                 hasBadge: false,
               ),
               const SizedBox(width: 8),
-              // Notification icon
-              _IconBtn(
-                icon: Icons.notifications_none_rounded,
-                onTap: () {},
-                hasBadge: true,
+              // Notification icon — real unread badge, opens notifications
+              StreamBuilder<int>(
+                stream: NotificationRepository.instance.getUnreadCount(),
+                builder: (ctx, snap) => _IconBtn(
+                  icon: Icons.notifications_none_rounded,
+                  onTap: () => context.push('/notifications'),
+                  hasBadge: (snap.data ?? 0) > 0,
+                ),
               ),
               const SizedBox(width: 8),
               // Avatar
@@ -359,7 +394,15 @@ class _HomeScreenState extends State<HomeScreen>
                       icon : actions[i]['icon']  as IconData,
                       label: actions[i]['label'] as String,
                       onTap: () {
-                        if (i == 0) _showAddGroupSheet();
+                        if (i == 0) {
+                          _showAddGroupSheet();
+                        } else if (i == 1) {
+                          _showGroupPickerForTask();
+                        } else if (i == 2) {
+                          setState(() => _selectedIndex = 3);
+                        } else if (i == 3) {
+                          _showInvitePicker();
+                        }
                       },
                     ),
                   ),
@@ -390,9 +433,12 @@ class _HomeScreenState extends State<HomeScreen>
               builder: (ctx, snap) {
                 final count = snap.data?.length ?? 0;
                 return GestureDetector(
-                  onTap: () {},
+                  onTap: count > 3
+                      ? () =>
+                          setState(() => _showAllGroups = !_showAllGroups)
+                      : null,
                   child: Text(
-                    'View all ($count)',
+                    _showAllGroups ? 'Show less' : 'View all ($count)',
                     style: const TextStyle(
                       fontSize: 10,
                       color: AppColors.accent,
@@ -441,8 +487,9 @@ class _HomeScreenState extends State<HomeScreen>
               );
             }
 
-            // Show max 3 in home, rest on groups page
-            final preview = filtered.take(3).toList();
+            // Show max 3 in home; "View all" expands the full list
+            final preview =
+                _showAllGroups ? filtered : filtered.take(3).toList();
 
             return Container(
               decoration: BoxDecoration(
@@ -494,13 +541,7 @@ class _HomeScreenState extends State<HomeScreen>
                   border: Border.all(
                     color: Colors.white.withValues(alpha: 0.2 + glow),
                   ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppColors.accent.withValues(alpha: 0.25 + glow),
-                      blurRadius: 18,
-                      offset: const Offset(0, 8),
-                    ),
-                  ],
+                  boxShadow: AppColors.softShadow,
                 ),
                 child: child,
               ),
@@ -673,6 +714,99 @@ class _HomeScreenState extends State<HomeScreen>
     );
   }*/
 
+  // Quick Action: pick one of my groups, then open Create Task for it.
+  void _showGroupPickerForTask() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => _GroupPickerSheet(
+        title: 'Add task to',
+        onGroupSelected: (group) {
+          Navigator.pop(ctx);
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (_) => CreateTaskScreen(groupId: group.id),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  // Quick Action: pick a group and show its invite code with copy.
+  void _showInvitePicker() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => _GroupPickerSheet(
+        title: 'Invite to',
+        onGroupSelected: (group) {
+          Navigator.pop(ctx);
+          _showInviteCodeDialog(group);
+        },
+      ),
+    );
+  }
+
+  void _showInviteCodeDialog(GroupModel group) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: AppColors.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(24),
+        ),
+        title: Text(
+          'Invite to ${group.name}',
+          style: AppTextStyles.headlineSmall,
+        ),
+        content: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          decoration: BoxDecoration(
+            color: AppColors.cardAlt,
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                group.inviteCode,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 1.2,
+                  color: AppColors.textPrimary,
+                  fontFamily: 'Inter',
+                ),
+              ),
+              GestureDetector(
+                onTap: () {
+                  Clipboard.setData(ClipboardData(text: group.inviteCode));
+                  Navigator.pop(ctx);
+                  _showErrorSnackbar('Invite code copied');
+                },
+                child: const Icon(
+                  Icons.copy_rounded,
+                  size: 19,
+                  color: AppColors.accent,
+                ),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text(
+              'Done',
+              style: TextStyle(color: AppColors.accent, fontFamily: 'Inter'),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   void _showLogoutDialog() {
     showDialog(
       context: context,
@@ -747,14 +881,7 @@ class _HomeScreenState extends State<HomeScreen>
           decoration: BoxDecoration(
             gradient: AppColors.accentGradient,
             shape: BoxShape.circle,
-            boxShadow: [
-              ...AppColors.softShadow,
-              BoxShadow(
-                color: AppColors.accent.withValues(alpha: 0.35),
-                blurRadius: 16,
-                offset: const Offset(0, 4),
-              ),
-            ],
+            boxShadow: AppColors.softShadow,
           ),
           child: IconButton(
             onPressed: _showAddGroupSheet,
@@ -1302,6 +1429,132 @@ class _ActionBtn extends StatelessWidget {
 // ─────────────────────────────────────────────────────────────────────────────
 // Bottom Sheets (unchanged logic)
 // ─────────────────────────────────────────────────────────────────────────────
+
+/// Bottom sheet listing the user's groups for a quick action
+/// (Add Task / Invite). Used by the home Quick Actions.
+class _GroupPickerSheet extends StatelessWidget {
+  final String title;
+  final ValueChanged<GroupModel> onGroupSelected;
+
+  const _GroupPickerSheet({
+    required this.title,
+    required this.onGroupSelected,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: const BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      padding: const EdgeInsets.fromLTRB(20, 14, 20, 28),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Center(
+            child: Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: AppColors.textMuted.withValues(alpha: 0.4),
+                borderRadius: BorderRadius.circular(4),
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Text(title, style: AppTextStyles.headlineSmall),
+          const SizedBox(height: 12),
+          StreamBuilder<List<GroupModel>>(
+            stream: GroupController.instance.getUserGroups(),
+            builder: (ctx, snap) {
+              final groups = snap.data ?? [];
+              if (snap.connectionState == ConnectionState.waiting) {
+                return const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 24),
+                  child: Center(
+                    child: CircularProgressIndicator(
+                      color: AppColors.accent,
+                    ),
+                  ),
+                );
+              }
+              if (groups.isEmpty) {
+                return const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 16),
+                  child: Text(
+                    'No groups yet. Create or join a group first.',
+                    style: TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 13.5,
+                      fontFamily: 'Inter',
+                    ),
+                  ),
+                );
+              }
+              return ConstrainedBox(
+                constraints: const BoxConstraints(maxHeight: 320),
+                child: ListView.builder(
+                  shrinkWrap: true,
+                  itemCount: groups.length,
+                  itemBuilder: (ctx, i) {
+                    final g = groups[i];
+                    return ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: Container(
+                        width: 42,
+                        height: 42,
+                        decoration: BoxDecoration(
+                          color: AppColors.accentSoft,
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        alignment: Alignment.center,
+                        child: Text(
+                          g.name.trim().isEmpty
+                              ? 'G'
+                              : g.name.trim()[0].toUpperCase(),
+                          style: const TextStyle(
+                            color: AppColors.accent,
+                            fontWeight: FontWeight.w700,
+                            fontFamily: 'Inter',
+                          ),
+                        ),
+                      ),
+                      title: Text(
+                        g.name,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 14.5,
+                          color: AppColors.textPrimary,
+                          fontFamily: 'Inter',
+                        ),
+                      ),
+                      subtitle: Text(
+                        '${g.memberCount} members',
+                        style: const TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 12,
+                          fontFamily: 'Inter',
+                        ),
+                      ),
+                      trailing: const Icon(
+                        Icons.chevron_right_rounded,
+                        color: AppColors.textMuted,
+                        size: 20,
+                      ),
+                      onTap: () => onGroupSelected(g),
+                    );
+                  },
+                ),
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}
 
 class _AddGroupBottomSheet extends StatelessWidget {
   final VoidCallback onCreateGroup;

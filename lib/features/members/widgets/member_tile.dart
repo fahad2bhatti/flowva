@@ -44,12 +44,33 @@ class MemberTile extends StatelessWidget {
         ),
         child: Row(
           children: [
-            // Avatar
-            FlowvaAvatar(
-              imageUrl: user.photoUrl.isNotEmpty ? user.photoUrl : null,
-              name: user.name,
-              size: AvatarSize.md,
-              isOnline: user.isOnline,
+            // Avatar with online dot. The tile draws its own dot
+            // (10px, white border) over the avatar's bottom-right, so
+            // the avatar's built-in dot is disabled here to avoid
+            // showing two overlapping dots.
+            Stack(
+              children: [
+                FlowvaAvatar(
+                  imageUrl: user.photoUrl.isNotEmpty ? user.photoUrl : null,
+                  name: user.name,
+                  size: AvatarSize.md,
+                  isOnline: false,
+                ),
+                if (user.isOnline)
+                  Positioned(
+                    right: 0,
+                    bottom: 0,
+                    child: Container(
+                      width: 10,
+                      height: 10,
+                      decoration: BoxDecoration(
+                        color: AppColors.success,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: Colors.white, width: 1.5),
+                      ),
+                    ),
+                  ),
+              ],
             ),
             const SizedBox(width: 12),
 

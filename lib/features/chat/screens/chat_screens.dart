@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -264,7 +265,26 @@ class _ChatScreenState extends State<ChatScreen> {
   // Reactions
   // ─────────────────────────────────────────────
 
-  void _showReactionPicker(String messageId) {
+  // ─────────────────────────────────────────────
+  // Message actions (Slack-style long-press sheet)
+  // ─────────────────────────────────────────────
+
+  DocumentReference<Map<String, dynamic>> _messageRef(String messageId) {
+    return _firestore
+        .collection('groups')
+        .doc(widget.groupId)
+        .collection('channels')
+        .doc(widget.channelName)
+        .collection('messages')
+        .doc(messageId);
+  }
+
+  void _showMessageActions({
+    required String messageId,
+    required Map<String, dynamic> message,
+    required bool isMe,
+    required bool isPinned,
+  }) {
     final emojis = ['👍', '❤️', '😂', '😮', '😢', '🔥'];
     showModalBottomSheet(
       context: context,
@@ -272,23 +292,259 @@ class _ChatScreenState extends State<ChatScreen> {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      builder: (_) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-          children: emojis
-              .map((emoji) => GestureDetector(
-            onTap: () {
-              Navigator.pop(context);
-              _toggleReaction(messageId, emoji);
-            },
-            child: Text(emoji,
-                style: const TextStyle(fontSize: 32)),
-          ))
-              .toList(),
+      builder: (sheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Reaction row (same picker as before)
+            Padding(
+              padding:
+                  const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: emojis
+                    .map((emoji) => GestureDetector(
+                          onTap: () {
+                            Navigator.pop(sheetContext);
+                            _toggleReaction(messageId, emoji);
+                          },
+                          child: Text(emoji,
+                              style: const TextStyle(fontSize: 32)),
+                        ))
+                    .toList(),
+              ),
+            ),
+            const Divider(height: 1, color: AppColors.border),
+
+            // Reply — same state the swipe-to-reply path sets
+            _sheetAction(
+              icon: Icons.reply_rounded,
+              label: 'Reply',
+              onTap: () {
+                Navigator.pop(sheetContext);
+                setState(() => _replyingTo = {
+                      'messageId': messageId,
+                      'senderName': message['senderName'] ?? 'User',
+                      'text': message['text'] ?? '',
+                    });
+              },
+            ),
+
+            // Copy
+            _sheetAction(
+              icon: Icons.content_copy_rounded,
+              label: 'Copy',
+              onTap: () {
+                Navigator.pop(sheetContext);
+                Clipboard.setData(
+                  ClipboardData(text: message['text']?.toString() ?? ''),
+                );
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Copied to clipboard')),
+                );
+              },
+            ),
+
+            // Pin / Unpin
+            _sheetAction(
+              icon: isPinned
+                  ? Icons.push_pin
+                  : Icons.push_pin_outlined,
+              label: isPinned ? 'Unpin' : 'Pin',
+              onTap: () {
+                Navigator.pop(sheetContext);
+                _togglePin(messageId, isPinned);
+              },
+            ),
+
+            // Save
+            _sheetAction(
+              icon: Icons.bookmark_border_rounded,
+              label: 'Save',
+              onTap: () {
+                Navigator.pop(sheetContext);
+                _saveMessage(messageId, message);
+              },
+            ),
+
+            // Edit / Delete — own messages only
+            if (isMe) ...[
+              _sheetAction(
+                icon: Icons.edit_rounded,
+                label: 'Edit',
+                onTap: () {
+                  Navigator.pop(sheetContext);
+                  _showEditMessageDialog(
+                    messageId,
+                    message['text']?.toString() ?? '',
+                  );
+                },
+              ),
+              _sheetAction(
+                icon: Icons.delete_outline_rounded,
+                label: 'Delete',
+                color: AppColors.error,
+                onTap: () {
+                  Navigator.pop(sheetContext);
+                  _confirmDeleteMessage(messageId);
+                },
+              ),
+            ],
+            const SizedBox(height: 8),
+          ],
         ),
       ),
     );
+  }
+
+  Widget _sheetAction({
+    required IconData icon,
+    required String label,
+    required VoidCallback onTap,
+    Color? color,
+  }) {
+    return ListTile(
+      leading: Icon(icon, color: color ?? AppColors.textPrimary, size: 22),
+      title: Text(
+        label,
+        style: TextStyle(
+          color: color ?? AppColors.textPrimary,
+          fontSize: 15,
+        ),
+      ),
+      onTap: onTap,
+    );
+  }
+
+  Future<void> _togglePin(String messageId, bool isPinned) async {
+    await _messageRef(messageId).update({'pinned': !isPinned});
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(isPinned ? 'Message unpinned' : 'Message pinned'),
+        ),
+      );
+    }
+  }
+
+  Future<void> _saveMessage(
+      String messageId, Map<String, dynamic> message) async {
+    final uid = _auth.currentUser?.uid;
+    if (uid == null) return;
+
+    await _firestore
+        .collection('users')
+        .doc(uid)
+        .collection('saved')
+        .doc(messageId)
+        .set({
+      'text': message['text'] ?? '',
+      'senderName': message['senderName'] ?? 'User',
+      'groupId': widget.groupId,
+      'channel': widget.channelName,
+      'messageId': messageId,
+      'groupName': '',
+      'savedAt': FieldValue.serverTimestamp(),
+    });
+
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Saved')),
+      );
+    }
+  }
+
+  Future<void> _showEditMessageDialog(
+      String messageId, String currentText) async {
+    final controller = TextEditingController(text: currentText);
+    final newText = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: AppColors.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+        ),
+        title: const Text(
+          'Edit message',
+          style: TextStyle(
+            color: AppColors.textPrimary,
+            fontSize: 17,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          minLines: 1,
+          maxLines: 4,
+          style: const TextStyle(
+              color: AppColors.textPrimary, fontSize: 14),
+          decoration: const InputDecoration(
+            hintText: 'Message',
+            hintStyle: TextStyle(color: AppColors.textMuted, fontSize: 14),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Cancel',
+                style: TextStyle(color: AppColors.textSecondary)),
+          ),
+          TextButton(
+            onPressed: () =>
+                Navigator.pop(dialogContext, controller.text.trim()),
+            child: const Text('Save',
+                style: TextStyle(
+                    color: AppColors.accent, fontWeight: FontWeight.w600)),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+
+    if (newText == null || newText.isEmpty || newText == currentText) return;
+    await _messageRef(messageId).update({'text': newText, 'edited': true});
+  }
+
+  Future<void> _confirmDeleteMessage(String messageId) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: AppColors.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+        ),
+        title: const Text(
+          'Delete message?',
+          style: TextStyle(
+            color: AppColors.textPrimary,
+            fontSize: 17,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        content: const Text(
+          'This message will be permanently deleted for everyone.',
+          style: TextStyle(color: AppColors.textSecondary, fontSize: 14),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancel',
+                style: TextStyle(color: AppColors.textSecondary)),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Delete',
+                style: TextStyle(
+                    color: AppColors.error, fontWeight: FontWeight.w600)),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true) return;
+    // Hard delete, matching DM behavior
+    await _messageRef(messageId).delete();
   }
 
   Future<void> _toggleReaction(String messageId, String emoji) async {
@@ -346,6 +602,87 @@ class _ChatScreenState extends State<ChatScreen> {
       'member'  => AppColors.primary,
       _         => AppColors.textMuted,
     };
+  }
+
+  // ─────────────────────────────────────────────
+  // Pinned message bar (latest pinned message in this channel)
+  // ─────────────────────────────────────────────
+
+  Widget _buildPinnedBar() {
+    return StreamBuilder<QuerySnapshot>(
+      stream: _firestore
+          .collection('groups')
+          .doc(widget.groupId)
+          .collection('channels')
+          .doc(widget.channelName)
+          .collection('messages')
+          .where('pinned', isEqualTo: true)
+          .limit(10)
+          .snapshots(),
+      builder: (context, snapshot) {
+        if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+          return const SizedBox.shrink();
+        }
+
+        final docs = [...snapshot.data!.docs]..sort((a, b) {
+            final ta =
+                (a.data() as Map<String, dynamic>)['timestamp'] as Timestamp?;
+            final tb =
+                (b.data() as Map<String, dynamic>)['timestamp'] as Timestamp?;
+            return (ta?.millisecondsSinceEpoch ?? 0)
+                .compareTo(tb?.millisecondsSinceEpoch ?? 0);
+          });
+        final doc = docs.last;
+        final data = doc.data() as Map<String, dynamic>;
+        final isMine = data['senderId'] == _auth.currentUser?.uid;
+
+        return Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          decoration: const BoxDecoration(
+            color: AppColors.surface,
+            border: Border(top: BorderSide(color: AppColors.border)),
+          ),
+          child: Row(
+            children: [
+              const Icon(Icons.push_pin,
+                  size: 16, color: AppColors.accent),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Pinned by ${data['senderName'] ?? 'User'}',
+                      style: const TextStyle(
+                        color: AppColors.accent,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    Text(
+                      data['text'] ?? '',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              // Only the sender can unpin from the bar
+              if (isMine)
+                GestureDetector(
+                  onTap: () => _togglePin(doc.id, true),
+                  child: const Icon(Icons.close_rounded,
+                      color: AppColors.textMuted, size: 18),
+                ),
+            ],
+          ),
+        );
+      },
+    );
   }
 
   // ─────────────────────────────────────────────
@@ -462,12 +799,18 @@ class _ChatScreenState extends State<ChatScreen> {
                             data['reactions'] ?? {}),
                         replyTo: data['replyTo'],
                         currentUid: currentUid,
+                        messageData: data,
+                        isEdited: data['edited'] == true,
+                        isPinned: data['pinned'] == true,
                       );
                     },
                   );
                 },
               ),
             ),
+
+            // Pinned message bar
+            _buildPinnedBar(),
 
             // Typing indicator
             if (_typingNames.isNotEmpty)
@@ -650,13 +993,22 @@ class _ChatScreenState extends State<ChatScreen> {
     required Map<String, dynamic> reactions,
     required String? currentUid,
     Map<String, dynamic>? replyTo,
+    Map<String, dynamic>? messageData,
+    bool isEdited = false,
+    bool isPinned = false,
   }) {
     final roleColor = _getRoleColor(senderRole);
 
     return GestureDetector(
       onLongPress: isPending
           ? null
-          : () => _showReactionPicker(messageId),
+          : () => _showMessageActions(
+                messageId: messageId,
+                message: messageData ??
+                    {'text': messageText, 'senderName': senderName},
+                isMe: isMe,
+                isPinned: isPinned,
+              ),
       child: Dismissible(
         key: Key('$messageId-dismiss'),
         direction: isMe
@@ -818,23 +1170,42 @@ class _ChatScreenState extends State<ChatScreen> {
                               : Border.all(color: AppColors.border),
                           boxShadow: AppColors.softShadow,
                         ),
-                        child: Row(
+                        child: Column(
                           mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.end,
                           children: [
-                            Flexible(
-                              child: _buildMessageText(
-                                  messageText, isMe: isMe),
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Flexible(
+                                  child: _buildMessageText(
+                                      messageText, isMe: isMe),
+                                ),
+                                if (isPending) ...[
+                                  const SizedBox(width: 6),
+                                  SizedBox(
+                                    width: 10,
+                                    height: 10,
+                                    child:
+                                    CircularProgressIndicator(
+                                      strokeWidth: 1.5,
+                                      color: Colors.white
+                                          .withValues(alpha: 0.6),
+                                    ),
+                                  ),
+                                ],
+                              ],
                             ),
-                            if (isPending) ...[
-                              const SizedBox(width: 6),
-                              SizedBox(
-                                width: 10,
-                                height: 10,
-                                child:
-                                CircularProgressIndicator(
-                                  strokeWidth: 1.5,
-                                  color: Colors.white
-                                      .withValues(alpha: 0.6),
+                            if (isEdited) ...[
+                              const SizedBox(height: 2),
+                              Text(
+                                'edited',
+                                style: TextStyle(
+                                  fontSize: 10,
+                                  fontStyle: FontStyle.italic,
+                                  color: isMe
+                                      ? Colors.white70
+                                      : AppColors.textMuted,
                                 ),
                               ),
                             ],

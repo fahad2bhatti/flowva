@@ -113,13 +113,7 @@ class _JoinGroupScreenState extends State<JoinGroupScreen> {
                         decoration: BoxDecoration(
                           color: AppColors.accent,
                           shape: BoxShape.circle,
-                          boxShadow: [
-                            BoxShadow(
-                              color: AppColors.accent.withValues(alpha: 0.3),
-                              blurRadius: 16,
-                              spreadRadius: 2,
-                            ),
-                          ],
+                          boxShadow: AppColors.softShadow,
                         ),
                         child: const Icon(
                           Icons.link_rounded,

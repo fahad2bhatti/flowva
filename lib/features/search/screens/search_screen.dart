@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_colors.dart';
@@ -16,6 +17,8 @@ class _SearchScreenState extends State<SearchScreen> {
   final _focus   = FocusNode();
 
   List<UserModel> _results  = [];
+  List<Map<String, dynamic>> _groupResults = [];
+  List<Map<String, dynamic>> _messageResults = [];
   bool _isLoading           = false;
   bool _hasSearched         = false;
 
@@ -36,15 +39,78 @@ class _SearchScreenState extends State<SearchScreen> {
   }
 
   Future<void> _search(String query) async {
-    if (query.trim().isEmpty) {
-      setState(() { _results = []; _hasSearched = false; });
+    final q = query.trim().toLowerCase();
+    if (q.isEmpty) {
+      setState(() {
+        _results = [];
+        _groupResults = [];
+        _messageResults = [];
+        _hasSearched = false;
+      });
       return;
     }
     setState(() => _isLoading = true);
-    final results = await UserSearchController.instance.searchByUsername(query);
+    final results =
+        await UserSearchController.instance.searchByUsername(query);
+
+    // Groups: fetch a page and match client-side (names are short).
+    var groups = <Map<String, dynamic>>[];
+    try {
+      final snap = await FirebaseFirestore.instance
+          .collection('groups')
+          .limit(100)
+          .get();
+      groups = snap.docs
+          .where((d) =>
+              (d.data()['name'] ?? '').toString().toLowerCase().contains(q))
+          .map((d) => {'id': d.id, ...d.data()})
+          .toList();
+    } catch (_) {
+      groups = [];
+    }
+
+    // Messages: recent group-chat messages, text matched client-side.
+    // Message docs carry no groupId/channel fields — both are derived
+    // from the document path (groups/{g}/channels/{c}/messages/{id}),
+    // which also excludes DM messages (dms/{id}/messages/{id}).
+    var messages = <Map<String, dynamic>>[];
+    try {
+      final snap = await FirebaseFirestore.instance
+          .collectionGroup('messages')
+          .orderBy('timestamp', descending: true)
+          .limit(100)
+          .get();
+      messages = snap.docs
+          .where((d) {
+            final parts = d.reference.path.split('/');
+            return parts.length == 6 &&
+                parts[0] == 'groups' &&
+                parts[2] == 'channels' &&
+                (d.data()['text'] ?? '')
+                    .toString()
+                    .toLowerCase()
+                    .contains(q);
+          })
+          .take(15)
+          .map((d) {
+            final parts = d.reference.path.split('/');
+            return {
+              'id': d.id,
+              'groupId': parts[1],
+              'channel': parts[3],
+              ...d.data(),
+            };
+          })
+          .toList();
+    } catch (_) {
+      messages = [];
+    }
+
     if (mounted) {
       setState(() {
-        _results   = results;
+        _results = results;
+        _groupResults = groups;
+        _messageResults = messages;
         _isLoading = false;
         _hasSearched = true;
       });
@@ -81,7 +147,7 @@ class _SearchScreenState extends State<SearchScreen> {
                 fontSize   : 14,
                 fontFamily : 'Inter'),
             decoration: InputDecoration(
-              hintText : 'Search by username...',
+              hintText : 'Search people, groups, messages...',
               hintStyle: const TextStyle(
                   color: AppColors.textMuted, fontSize: 14, fontFamily: 'Inter'),
               prefixIcon: const Icon(Icons.search_rounded,
@@ -122,14 +188,27 @@ class _SearchScreenState extends State<SearchScreen> {
       return _buildIdleState();
     }
 
-    if (_results.isEmpty) {
+    if (_results.isEmpty && _groupResults.isEmpty && _messageResults.isEmpty) {
       return _buildEmptyState();
     }
 
-    return ListView.builder(
-      padding    : const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      itemCount  : _results.length,
-      itemBuilder: (ctx, i) => _UserTile(user: _results[i]),
+    return ListView(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      children: [
+        if (_results.isNotEmpty) ...[
+          const _SectionHeader(title: 'People'),
+          ..._results.map((u) => _UserTile(user: u)),
+        ],
+        if (_groupResults.isNotEmpty) ...[
+          const _SectionHeader(title: 'Groups'),
+          ..._groupResults.map((g) => _GroupTile(group: g)),
+        ],
+        if (_messageResults.isNotEmpty) ...[
+          const _SectionHeader(title: 'Messages'),
+          ..._messageResults.map((m) => _MessageTile(message: m)),
+        ],
+        const SizedBox(height: 24),
+      ],
     );
   }
 
@@ -321,4 +400,181 @@ class _ActionBtn extends StatelessWidget {
       child: Icon(icon, color: color, size: 16),
     ),
   );
+}
+// ── Section Header ────────────────────────────────────────────────────────────
+
+class _SectionHeader extends StatelessWidget {
+  final String title;
+  const _SectionHeader({required this.title});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 10, bottom: 10, left: 4),
+      child: Text(
+        title.toUpperCase(),
+        style: const TextStyle(
+          color: AppColors.textSecondary,
+          fontSize: 11,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 1.4,
+          fontFamily: 'Inter',
+        ),
+      ),
+    );
+  }
+}
+
+// ── Group Tile ────────────────────────────────────────────────────────────────
+
+class _GroupTile extends StatelessWidget {
+  final Map<String, dynamic> group;
+  const _GroupTile({required this.group});
+
+  @override
+  Widget build(BuildContext context) {
+    final name = (group['name'] ?? 'Group').toString();
+    final initial = name.isNotEmpty ? name[0].toUpperCase() : 'G';
+    return GestureDetector(
+      onTap: () => context.push('/group/${group['id']}'),
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 10),
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(24),
+          boxShadow: AppColors.softShadow,
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: AppColors.accentSoft,
+                borderRadius: BorderRadius.circular(15),
+              ),
+              alignment: Alignment.center,
+              child: Text(
+                initial,
+                style: const TextStyle(
+                  color: AppColors.accent,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 18,
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    name,
+                    style: const TextStyle(
+                      color: AppColors.textPrimary,
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w600,
+                      fontFamily: 'Inter',
+                    ),
+                  ),
+                  Text(
+                    (group['description'] ?? '').toString(),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 12.5,
+                      fontFamily: 'Inter',
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const Icon(
+              Icons.chevron_right_rounded,
+              color: AppColors.textMuted,
+              size: 20,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ── Message Tile ──────────────────────────────────────────────────────────────
+
+class _MessageTile extends StatelessWidget {
+  final Map<String, dynamic> message;
+  const _MessageTile({required this.message});
+
+  @override
+  Widget build(BuildContext context) {
+    final sender = (message['senderName'] ?? 'User').toString();
+    final text = (message['text'] ?? '').toString();
+    final channel = (message['channel'] ?? '').toString();
+    final groupId = (message['groupId'] ?? '').toString();
+    return GestureDetector(
+      onTap: groupId.isEmpty || channel.isEmpty
+          ? null
+          : () => context.push('/chat/$groupId/$channel'),
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 10),
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(24),
+          boxShadow: AppColors.softShadow,
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: 44,
+              height: 44,
+              decoration: const BoxDecoration(
+                color: AppColors.cardAlt,
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.chat_bubble_outline_rounded,
+                color: AppColors.textSecondary,
+                size: 19,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '$sender · #$channel',
+                    style: const TextStyle(
+                      color: AppColors.textPrimary,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      fontFamily: 'Inter',
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    text,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 13,
+                      height: 1.4,
+                      fontFamily: 'Inter',
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }

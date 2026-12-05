@@ -4,6 +4,7 @@ import 'package:flowva/data/models/user_model.dart';
 import 'package:flowva/features/groups/controllers/group_controller.dart';
 import 'package:flowva/features/tasks/controllers/task_controller.dart';
 import 'package:flowva/features/tasks/widgets/priority_badge.dart';
+import 'package:flowva/features/auth/controllers/auth_controller.dart';
 
 class CreateTaskScreen extends StatefulWidget {
   final String groupId;
@@ -51,6 +52,14 @@ class _CreateTaskScreenState extends State<CreateTaskScreen> {
           _loadingMembers = false;
           if (members.isEmpty) {
             _error = 'No members found in this group. Please add members first.';
+          } else {
+            // Default assignee: the current user when they are a member,
+            // otherwise the first member — so the form is ready to submit.
+            final myUid = AuthController.instance.getCurrentUser()?.uid;
+            _selectedAssignee = members.firstWhere(
+              (m) => m.id == myUid,
+              orElse: () => members.first,
+            );
           }
         });
       }

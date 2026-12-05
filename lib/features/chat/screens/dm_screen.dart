@@ -344,6 +344,18 @@ class _DMScreenState extends State<DMScreen> {
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
+                        if (msg.edited) ...[
+                          Text(
+                            'edited · ',
+                            style: TextStyle(
+                              color: isMe
+                                  ? Colors.white.withValues(alpha: 0.65)
+                                  : AppColors.textMuted,
+                              fontSize: 10,
+                              fontStyle: FontStyle.italic,
+                            ),
+                          ),
+                        ],
                         Text(
                           _formatTime(msg.createdAt),
                           style: TextStyle(
@@ -591,6 +603,17 @@ class _DMScreenState extends State<DMScreen> {
             ),
             if (isMe)
               ListTile(
+                leading: const Icon(Icons.edit_rounded,
+                    color: AppColors.textSecondary),
+                title: const Text('Edit',
+                    style: TextStyle(color: AppColors.textPrimary)),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  _showEditMessageDialog(msg);
+                },
+              ),
+            if (isMe)
+              ListTile(
                 leading: const Icon(Icons.delete_outline_rounded,
                     color: AppColors.error),
                 title: const Text('Delete',
@@ -604,6 +627,91 @@ class _DMScreenState extends State<DMScreen> {
         ),
       ),
     );
+  }
+
+  // ── Edit Message ────────────────────────────────────────────────────────
+  // DmRepository has no edit/update method, so the message doc is
+  // updated directly at the same path the repository uses:
+  // dms/{dmId}/messages/{messageId} (see DmRepository._messagesRef).
+  void _showEditMessageDialog(DmMessageModel msg) {
+    final controller = TextEditingController(text: msg.content);
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: AppColors.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+        ),
+        title: const Text(
+          'Edit message',
+          style: TextStyle(
+            color: AppColors.textPrimary,
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+            fontFamily: 'Inter',
+          ),
+        ),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          maxLines: 4,
+          minLines: 1,
+          style: const TextStyle(
+            color: AppColors.textPrimary,
+            fontSize: 14,
+            fontFamily: 'Inter',
+          ),
+          decoration: InputDecoration(
+            hintText: 'Message...',
+            hintStyle: const TextStyle(color: AppColors.textMuted),
+            filled: true,
+            fillColor: AppColors.cardAlt,
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(14),
+              borderSide: BorderSide.none,
+            ),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 14,
+              vertical: 12,
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text(
+              'Cancel',
+              style: TextStyle(color: AppColors.textSecondary),
+            ),
+          ),
+          TextButton(
+            onPressed: () {
+              final text = controller.text;
+              Navigator.pop(ctx);
+              _editMessage(msg, text);
+            },
+            child: const Text(
+              'Save',
+              style: TextStyle(
+                color: AppColors.accent,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _editMessage(DmMessageModel msg, String newContent) async {
+    final content = newContent.trim();
+    if (content.isEmpty || content == msg.content || _dmId == null) return;
+    await FirebaseFirestore.instance
+        .collection('dms')
+        .doc(_dmId)
+        .collection('messages')
+        .doc(msg.id)
+        .update({'content': content, 'edited': true});
   }
 
   void _showOptions() {

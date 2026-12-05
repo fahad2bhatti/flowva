@@ -61,7 +61,7 @@ class ProfileScreen extends StatelessWidget {
               ],
               body: TabBarView(
                 children: [
-                  _AboutTab(user: user),
+                  _AboutTab(user: user, isMe: isMe),
                   _PostsTab(userId: uid),
                 ],
               ),
@@ -940,7 +940,8 @@ class _BadgesSection extends StatelessWidget {
 
 class _AboutTab extends StatelessWidget {
   final UserModel user;
-  const _AboutTab({required this.user});
+  final bool isMe;
+  const _AboutTab({required this.user, this.isMe = false});
 
   String _fmtDate(Timestamp t) {
     final d = t.toDate();
@@ -953,27 +954,63 @@ class _AboutTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final rows = <Widget>[];
+    void add(IconData icon, String label, String value) {
+      if (value.trim().isEmpty) return;
+      if (rows.isNotEmpty) rows.add(const SizedBox(height: 12));
+      rows.add(_AboutRow(icon: icon, label: label, value: value));
+    }
+
+    add(Icons.bolt_rounded, 'Status', user.currentStatus);
+    add(Icons.notes_rounded, 'Bio', user.bio);
+    add(Icons.work_outline_rounded, 'Role', user.jobRole);
+    add(Icons.alternate_email_rounded, 'Username', '@${user.username}');
+    add(Icons.calendar_today_rounded, 'Member Since', _fmtDate(user.joinedAt));
+    if (user.groupCount > 0) {
+      add(Icons.group_outlined, 'Groups', '${user.groupCount} groups joined');
+    }
+    if (user.skills.isNotEmpty) {
+      add(Icons.star_outline_rounded, 'Skills', user.skills.join(', '));
+    }
+    if (user.languages.isNotEmpty) {
+      add(Icons.language_rounded, 'Languages', user.languages.join(', '));
+    }
+
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        if (user.languages.isNotEmpty) ...[
-          _AboutRow(
-              icon  : Icons.language_rounded,
-              label : 'Languages',
-              value : user.languages.join(', ')),
+        if (isMe) ...[
+          GestureDetector(
+            onTap: () => context.push('/saved'),
+            child: Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: AppColors.card,
+                borderRadius: BorderRadius.circular(20),
+                boxShadow: AppColors.softShadow,
+              ),
+              child: const Row(
+                children: [
+                  Icon(Icons.bookmark_rounded,
+                      color: AppColors.accent, size: 18),
+                  SizedBox(width: 12),
+                  Expanded(
+                    child: Text('Saved messages',
+                        style: TextStyle(
+                            color: AppColors.textPrimary,
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w600,
+                            fontFamily: 'Inter')),
+                  ),
+                  Icon(Icons.chevron_right_rounded,
+                      color: AppColors.textMuted, size: 20),
+                ],
+              ),
+            ),
+          ),
           const SizedBox(height: 12),
         ],
-        _AboutRow(
-            icon  : Icons.calendar_today_rounded,
-            label : 'Member Since',
-            value : _fmtDate(user.joinedAt)),
-        if (user.groupCount > 0) ...[
-          const SizedBox(height: 12),
-          _AboutRow(
-              icon  : Icons.group_outlined,
-              label : 'Groups',
-              value : '${user.groupCount} groups joined'),
-        ],
+        ...rows,
         const SizedBox(height: 80),
       ],
     );
@@ -1031,21 +1068,40 @@ class _PostsTab extends StatelessWidget {
   final String userId;
   const _PostsTab({required this.userId});
 
+  static String _fmtPostDate(dynamic ts) {
+    if (ts is! Timestamp) return '';
+    final d = ts.toDate();
+    const m = [
+      'Jan','Feb','Mar','Apr','May','Jun',
+      'Jul','Aug','Sep','Oct','Nov','Dec'
+    ];
+    return '${d.day} ${m[d.month - 1]} ${d.year}';
+  }
+
   @override
   Widget build(BuildContext context) {
     return StreamBuilder(
+      // Posts live in groups/{groupId}/posts — there is no top-level
+      // 'posts' collection, so query the collection group and sort
+      // client-side (avoids needing a composite index).
       stream: FirebaseFirestore.instance
-          .collection('posts')
+          .collectionGroup('posts')
           .where('authorId', isEqualTo: userId)
-          .orderBy('createdAt', descending: true)
-          .limit(20)
+          .limit(50)
           .snapshots(),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(
               child: CircularProgressIndicator(color: AppColors.accent));
         }
-        final posts = snapshot.data?.docs ?? [];
+        final docs = [...(snapshot.data?.docs ?? [])]
+          ..sort((a, b) {
+            final ta = a.data()['createdAt'] as Timestamp?;
+            final tb = b.data()['createdAt'] as Timestamp?;
+            return (tb?.millisecondsSinceEpoch ?? 0)
+                .compareTo(ta?.millisecondsSinceEpoch ?? 0);
+          });
+        final posts = docs.take(20).toList();
         if (posts.isEmpty) {
           return Center(
             child: Column(
@@ -1083,13 +1139,26 @@ class _PostsTab extends StatelessWidget {
                 borderRadius : BorderRadius.circular(24),
                 boxShadow    : AppColors.softShadow,
               ),
-              child: Text(
-                data['content']?.toString() ?? '',
-                style: const TextStyle(
-                    color      : AppColors.textSecondary,
-                    fontSize   : 14,
-                    height     : 1.5,
-                    fontFamily : 'Inter'),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    data['content']?.toString() ?? '',
+                    style: const TextStyle(
+                        color      : AppColors.textPrimary,
+                        fontSize   : 14,
+                        height     : 1.5,
+                        fontFamily : 'Inter'),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    _fmtPostDate(data['createdAt']),
+                    style: const TextStyle(
+                        color      : AppColors.textMuted,
+                        fontSize   : 11.5,
+                        fontFamily : 'Inter'),
+                  ),
+                ],
               ),
             );
           },

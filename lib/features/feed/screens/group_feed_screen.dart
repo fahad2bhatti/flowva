@@ -121,7 +121,12 @@ class _GroupFeedScreenState extends State<GroupFeedScreen> {
     );
   }
 
-  Future<void> _submitPost(BuildContext sheetCtx) async {
+  /// Posts the current composer content.
+  ///
+  /// When [sheetCtx] is provided (Create Post sheet), the sheet is
+  /// closed on success. When called from the inline bottom-bar
+  /// composer, the field is simply cleared and the keyboard dismissed.
+  Future<void> _submitPost([BuildContext? sheetCtx]) async {
     final content = _postController.text.trim();
     if (content.isEmpty) return;
 
@@ -129,7 +134,12 @@ class _GroupFeedScreenState extends State<GroupFeedScreen> {
     try {
       await FeedController.instance.createPost(widget.group.id, content);
       _postController.clear();
-      if (context.mounted) Navigator.pop(sheetCtx);
+      if (!mounted) return;
+      if (sheetCtx != null) {
+        Navigator.pop(sheetCtx);
+      } else {
+        FocusScope.of(context).unfocus();
+      }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
@@ -173,7 +183,6 @@ class _GroupFeedScreenState extends State<GroupFeedScreen> {
             physics: const AlwaysScrollableScrollPhysics(),
             slivers: [
               _buildTopBar(),
-              _buildStoryRow(),
               const SliverToBoxAdapter(child: SizedBox(height: 12)),
               _buildAiStandupCard(),
               const SliverToBoxAdapter(child: SizedBox(height: 12)),
@@ -262,88 +271,6 @@ class _GroupFeedScreenState extends State<GroupFeedScreen> {
               child: const Icon(Icons.people_outline_rounded,
                   color: AppColors.textSecondary, size: 20),
             ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  SliverToBoxAdapter _buildStoryRow() {
-    final names = ['You', 'Ali', 'Sara', 'Ahmed', 'Fatima'];
-    final colors = [
-      AppColors.accent,
-      AppColors.textSecondary,
-      AppColors.textMuted,
-      AppColors.accent,
-      AppColors.textSecondary,
-    ];
-
-    return SliverToBoxAdapter(
-      child: SizedBox(
-        height: 90,
-        child: ListView(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          children: [
-            // Add Story button
-            Padding(
-              padding: const EdgeInsets.only(right: 12),
-              child: Column(
-                children: [
-                  Container(
-                    width: 56,
-                    height: 56,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(color: AppColors.accent, width: 2),
-                      color: AppColors.surface,
-                    ),
-                    child: const Icon(Icons.add_rounded,
-                        color: AppColors.accent, size: 24),
-                  ),
-                  const SizedBox(height: 6),
-                  const Text('Add Story',
-                      style: TextStyle(
-                          color: AppColors.textSecondary, fontSize: 10)),
-                ],
-              ),
-            ),
-
-            // Member story avatars
-            ...List.generate(names.length, (i) {
-              return Padding(
-                padding: const EdgeInsets.only(right: 12),
-                child: Column(
-                  children: [
-                    Container(
-                      width: 56,
-                      height: 56,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: colors[i],
-                        border: Border.all(
-                            color: AppColors.accent.withValues(alpha: 0.3),
-                            width: 2),
-                      ),
-                      alignment: Alignment.center,
-                      child: Text(
-                        names[i][0],
-                        style: const TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 18),
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      names[i],
-                      style: const TextStyle(
-                          color: AppColors.textSecondary, fontSize: 10),
-                    ),
-                  ],
-                ),
-              );
-            }),
           ],
         ),
       ),
@@ -528,44 +455,65 @@ class _GroupFeedScreenState extends State<GroupFeedScreen> {
         color: AppColors.background,
       ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          // Post input
+          // Inline post composer (WhatsApp style) — type and send
+          // directly from the bottom bar, no sheet involved.
           Expanded(
-            child: GestureDetector(
-              onTap: _openCreatePost,
-              child: Container(
-                padding:
-                const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                decoration: BoxDecoration(
-                  color: AppColors.card,
-                  borderRadius: BorderRadius.circular(999),
-                  boxShadow: AppColors.softShadow,
-                ),
-                child: const Row(
-                  children: [
-                    Icon(Icons.edit_rounded,
-                        color: AppColors.textMuted, size: 18),
-                    SizedBox(width: 8),
-                    Text('Write a post...',
-                        style: TextStyle(
-                            color: AppColors.textMuted, fontSize: 13)),
-                  ],
-                ),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+              decoration: BoxDecoration(
+                color: AppColors.card,
+                borderRadius: BorderRadius.circular(999),
+                boxShadow: AppColors.softShadow,
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _postController,
+                      minLines: 1,
+                      maxLines: 4,
+                      style: const TextStyle(
+                          color: AppColors.textPrimary, fontSize: 13),
+                      decoration: const InputDecoration(
+                        hintText: 'Write a post...',
+                        hintStyle: TextStyle(
+                            color: AppColors.textMuted, fontSize: 13),
+                        border: InputBorder.none,
+                        isDense: true,
+                        contentPadding: EdgeInsets.symmetric(vertical: 10),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  // Send button — posts inline via _submitPost()
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 2),
+                    child: GestureDetector(
+                      onTap: _isPosting ? null : () => _submitPost(),
+                      child: Container(
+                        padding: const EdgeInsets.all(9),
+                        decoration: const BoxDecoration(
+                          color: AppColors.ink,
+                          shape: BoxShape.circle,
+                        ),
+                        child: _isPosting
+                            ? const SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(
+                                    strokeWidth: 2, color: Colors.white),
+                              )
+                            : const Icon(Icons.send_rounded,
+                                color: Colors.white, size: 18),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
-          ),
-          const SizedBox(width: 12),
-
-          // Attach button
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: AppColors.card,
-              shape: BoxShape.circle,
-              boxShadow: AppColors.softShadow,
-            ),
-            child: const Icon(Icons.attach_file,
-                color: AppColors.textMuted, size: 20),
           ),
           const SizedBox(width: 8),
 
@@ -810,16 +758,6 @@ class _CreatePostSheet extends StatelessWidget {
             // Actions row
             Row(
               children: [
-                IconButton(
-                  onPressed: () {},
-                  icon: const Icon(Icons.image_outlined,
-                      color: AppColors.textSecondary, size: 24),
-                ),
-                IconButton(
-                  onPressed: () {},
-                  icon: const Icon(Icons.attach_file,
-                      color: AppColors.textSecondary, size: 24),
-                ),
                 const Spacer(),
                 SizedBox(
                   width: 96,
